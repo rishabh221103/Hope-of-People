@@ -64,4 +64,12 @@ public interface ReelRepository extends JpaRepository<Reel, Long> {
            "(:search IS NULL OR LOWER(r.caption) LIKE LOWER(CONCAT('%', :search, '%')) OR LOWER(r.category) LIKE LOWER(CONCAT('%', :search, '%')) OR LOWER(r.sourceLocation) LIKE LOWER(CONCAT('%', :search, '%'))) " +
            "ORDER BY r.id DESC")
     List<Reel> searchLiveReels(@Param("status") ReelStatus status, @Param("search") String search, Pageable pageable);
+
+    long countByUserIdAndStatus(Long userId, ReelStatus status);
+
+    List<Reel> findByStatusAndCreatedAtBefore(ReelStatus status, java.time.Instant cutoff);
+
+    java.util.Optional<Reel> findByStorageKey(String storageKey);
+
+    List<Reel> findByStorageProvider(String storageProvider);
 }

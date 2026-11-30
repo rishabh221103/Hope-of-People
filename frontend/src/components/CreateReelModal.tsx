@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { X, Upload, Video, AlertCircle, Film, CheckCircle, MapPin, ShieldCheck, Loader2, LogIn } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { X, Upload, Video, AlertCircle, Film, CheckCircle, MapPin, ShieldCheck, Loader2, LogIn, RotateCcw } from 'lucide-react';
+import * as tus from 'tus-js-client';
 import { reelService, ReelItem } from '../services/reelService';
 import { useAuth } from '../context/AuthContext';
 
@@ -24,8 +25,9 @@ export const CreateReelModal: React.FC<CreateReelModalProps> = ({
   onClose,
   onCreated,
 }) => {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const [activeTab, setActiveTab] = useState<'upload' | 'url'>('upload');
+  const [uploadMode, setUploadMode] = useState<'local' | 'bunny'>('local');
   const [videoFile, setVideoFile] = useState<File | null>(null);
   const [videoUrl, setVideoUrl] = useState<string>('');
   const [caption, setCaption] = useState<string>('');
@@ -35,6 +37,26 @@ export const CreateReelModal: React.FC<CreateReelModalProps> = ({
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [previewSrc, setPreviewSrc] = useState<string | null>(null);
+  const [uploadProgress, setUploadProgress] = useState<number>(0);
+  const [uploadStatusText, setUploadStatusText] = useState<string>('');
+  const [videoDuration, setVideoDuration] = useState<number>(15);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const tusUploadRef = useRef<tus.Upload | null>(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      reelService.getUploadConfig()
+        .then((config) => {
+          if (config?.mode) {
+            setUploadMode(config.mode);
+          }
+        })
+        .catch((err) => {
+          console.warn('Failed to load upload config, fallback to local:', err);
+          setUploadMode('local');
+        });
+    }
+  }, [isOpen]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -47,14 +69,46 @@ export const CreateReelModal: React.FC<CreateReelModalProps> = ({
         setError('Video file exceeds maximum allowed limit of 100MB.');
         return;
       }
+
+      // Check duration <= 90s
+      const tempVideo = document.createElement('video');
+      tempVideo.preload = 'metadata';
+      tempVideo.onloadedmetadata = () => {
+        window.URL.revokeObjectURL(tempVideo.src);
+        if (tempVideo.duration > 90) {
+          setError('Video length exceeds 90 seconds limit. Please select a video under 90 seconds.');
+          setVideoFile(null);
+          setPreviewSrc(null);
+          return;
+        }
+        setVideoDuration(tempVideo.duration);
+        setError(null);
+      };
+      tempVideo.onerror = () => {
+        // Tolerant if metadata cannot be parsed in browser
+        setVideoDuration(15);
+      };
+      tempVideo.src = URL.createObjectURL(file);
+
       setVideoFile(file);
       setPreviewSrc(URL.createObjectURL(file));
       setError(null);
     }
   };
 
+  const handleRetry = () => {
+    if (tusUploadRef.current) {
+      setError(null);
+      setLoading(true);
+      setUploadStatusText('Retrying upload...');
+      tusUploadRef.current.start();
+    } else {
+      handleSubmit(new Event('submit') as any);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+    if (e && e.preventDefault) e.preventDefault();
     if (!caption.trim()) {
       setError('Please provide a caption or description for your reel.');
       return;
@@ -77,37 +131,129 @@ export const CreateReelModal: React.FC<CreateReelModalProps> = ({
 
     setLoading(true);
     setError(null);
+    setUploadProgress(0);
+    setSuccessMessage(null);
 
     try {
-      let created: ReelItem;
-
       if (activeTab === 'upload' && videoFile) {
-        const formData = new FormData();
-        formData.append('video', videoFile);
-        formData.append('caption', caption.trim());
-        formData.append('category', category);
-        formData.append('consentGiven', 'true');
-        if (sourceLocation.trim()) formData.append('sourceLocation', sourceLocation.trim());
+        if (uploadMode === 'bunny') {
+          setUploadStatusText('Initializing secure cloud upload...');
 
-        created = await reelService.uploadReelVideo(formData);
+          let initData;
+          try {
+            initData = await reelService.initUpload({
+              caption: caption.trim(),
+              category,
+              sourceLocation: sourceLocation.trim() || undefined,
+              consentGiven: true,
+            });
+          } catch (initErr: any) {
+            if (initErr?.status === 401 || initErr?.message?.includes('401') || initErr?.message?.toLowerCase().includes('unauthorized')) {
+              throw new Error('Your session has expired. Please sign in again.');
+            }
+            throw initErr;
+          }
+
+          setUploadStatusText('Uploading video to Bunny Stream CDN...');
+
+          await new Promise<void>((resolve, reject) => {
+            const upload = new tus.Upload(videoFile, {
+              endpoint: initData.tusEndpoint || 'https://video.bunnycdn.com/tusupload',
+              retryDelays: [0, 3000, 5000, 10000, 20000],
+              headers: {
+                AuthorizationSignature: initData.signature,
+                AuthorizationExpire: String(initData.expire),
+                VideoId: initData.videoGuid,
+                LibraryId: String(initData.libraryId),
+              },
+              metadata: {
+                filetype: videoFile.type,
+                title: caption.trim() || 'HOP Reel',
+              },
+              onError: (tusErr) => {
+                console.error('Bunny TUS upload error:', tusErr);
+                reject(new Error('Cloud upload interrupted. Please check network connection and click Retry.'));
+              },
+              onProgress: (bytesUploaded, bytesTotal) => {
+                const percentage = Math.round((bytesUploaded / bytesTotal) * 100);
+                setUploadProgress(percentage);
+                setUploadStatusText(`Uploading video... ${percentage}%`);
+              },
+              onSuccess: () => {
+                resolve();
+              },
+            });
+
+            tusUploadRef.current = upload;
+            upload.start();
+          });
+
+          setSuccessMessage('Reel uploaded successfully! It is now pending admin review.');
+          setUploadStatusText('Upload completed!');
+
+          const createdItem: ReelItem = {
+            id: initData.reelId,
+            userId: user?.userId || 0,
+            creatorName: user?.fullName || 'You',
+            creatorEmail: user?.email || '',
+            videoUrl: '',
+            caption: caption.trim(),
+            durationSeconds: Math.round(videoDuration || 15),
+            viewsCount: 0,
+            likesCount: 0,
+            sharesCount: 0,
+            isLikedByCurrentUser: false,
+            createdAt: new Date().toISOString(),
+            category,
+            sourceLocation: sourceLocation.trim() || undefined,
+          };
+
+          onCreated(createdItem);
+          setTimeout(() => {
+            handleClose();
+          }, 1500);
+        } else {
+          // Local mode
+          setUploadStatusText('Uploading reel to server...');
+          const formData = new FormData();
+          formData.append('video', videoFile);
+          formData.append('caption', caption.trim());
+          formData.append('category', category);
+          formData.append('consentGiven', 'true');
+          if (sourceLocation.trim()) formData.append('sourceLocation', sourceLocation.trim());
+
+          const created = await reelService.uploadReelVideo(formData);
+          setSuccessMessage('Reel uploaded successfully! It is now pending admin review.');
+          onCreated(created);
+          setTimeout(() => {
+            handleClose();
+          }, 1200);
+        }
       } else {
-        created = await reelService.createReel({
+        const created = await reelService.createReel({
           videoUrl: videoUrl.trim(),
           caption: caption.trim(),
           durationSeconds: 15,
         });
+        setSuccessMessage('Reel saved successfully!');
+        onCreated(created);
+        setTimeout(() => {
+          handleClose();
+        }, 1200);
       }
-
-      onCreated(created);
-      handleClose();
     } catch (err: any) {
       setError(err?.message || 'Failed to create reel.');
+      setUploadStatusText('');
     } finally {
       setLoading(false);
     }
   };
 
   const handleClose = () => {
+    if (tusUploadRef.current) {
+      tusUploadRef.current.abort();
+      tusUploadRef.current = null;
+    }
     setVideoFile(null);
     setVideoUrl('');
     setCaption('');
@@ -116,6 +262,9 @@ export const CreateReelModal: React.FC<CreateReelModalProps> = ({
     setConsentGiven(false);
     setPreviewSrc(null);
     setError(null);
+    setUploadProgress(0);
+    setUploadStatusText('');
+    setSuccessMessage(null);
     onClose();
   };
 
@@ -206,10 +355,77 @@ export const CreateReelModal: React.FC<CreateReelModalProps> = ({
               fontSize: '0.82rem',
               display: 'flex',
               alignItems: 'center',
+              justifyContent: 'space-between',
               gap: '0.5rem',
             }}>
-              <AlertCircle size={18} style={{ flexShrink: 0 }} />
-              <span>{error}</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <AlertCircle size={18} style={{ flexShrink: 0 }} />
+                <span>{error}</span>
+              </div>
+              {activeTab === 'upload' && videoFile && (
+                <button
+                  type="button"
+                  onClick={handleRetry}
+                  style={{
+                    backgroundColor: '#f43f5e',
+                    border: 'none',
+                    borderRadius: '6px',
+                    color: '#ffffff',
+                    padding: '0.3rem 0.6rem',
+                    fontSize: '0.75rem',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.3rem',
+                  }}
+                >
+                  <RotateCcw size={13} />
+                  <span>Retry</span>
+                </button>
+              )}
+            </div>
+          )}
+
+          {successMessage && (
+            <div style={{
+              backgroundColor: 'rgba(16, 185, 129, 0.15)',
+              border: '1px solid rgba(16, 185, 129, 0.35)',
+              borderRadius: '12px',
+              padding: '0.75rem 1rem',
+              color: '#34d399',
+              fontSize: '0.82rem',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.5rem',
+            }}>
+              <CheckCircle size={18} style={{ flexShrink: 0 }} />
+              <span>{successMessage}</span>
+            </div>
+          )}
+
+          {loading && (
+            <div style={{
+              backgroundColor: 'rgba(30, 41, 59, 0.6)',
+              border: '1px solid #334155',
+              borderRadius: '12px',
+              padding: '0.75rem 1rem',
+            }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: '#cbd5e1', marginBottom: '6px' }}>
+                <span style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                  <Loader2 size={13} className="animate-spin" color="#f43f5e" />
+                  {uploadStatusText || 'Uploading...'}
+                </span>
+                {uploadProgress > 0 && <span style={{ fontWeight: 700, color: '#f43f5e' }}>{uploadProgress}%</span>}
+              </div>
+              <div style={{ width: '100%', height: '6px', backgroundColor: '#1e293b', borderRadius: '3px', overflow: 'hidden' }}>
+                <div style={{
+                  width: `${uploadProgress > 0 ? uploadProgress : 15}%`,
+                  height: '100%',
+                  background: 'linear-gradient(90deg, #ec4899 0%, #f43f5e 100%)',
+                  transition: 'width 0.2s ease',
+                }} />
+              </div>
             </div>
           )}
 

@@ -7,6 +7,9 @@ import com.hop.reel.dto.ReelCommentRequest;
 import com.hop.reel.dto.ReelCommentResponse;
 import com.hop.reel.dto.ReelFeedItemResponse;
 import com.hop.reel.dto.ReelReportRequest;
+import com.hop.reel.dto.ReelUploadConfigResponse;
+import com.hop.reel.dto.ReelUploadInitRequest;
+import com.hop.reel.dto.ReelUploadInitResponse;
 import com.hop.reel.entity.Reel;
 import com.hop.reel.service.ReelService;
 import com.hop.security.UserPrincipal;
@@ -72,6 +75,42 @@ public class ReelController {
         Long currentUserId = (currentUser != null) ? currentUser.getId() : null;
         ReelFeedItemResponse reel = reelService.getReelById(id, currentUserId);
         return ResponseEntity.ok(ApiResponse.success("Reel retrieved successfully.", reel));
+    }
+
+    /**
+     * Get active upload mode: "bunny" or "local".
+     */
+    @GetMapping("/upload-config")
+    public ResponseEntity<ApiResponse<ReelUploadConfigResponse>> getUploadConfig() {
+        return ResponseEntity.ok(ApiResponse.success("Upload configuration retrieved.", reelService.getUploadConfig()));
+    }
+
+    /**
+     * Initialize client direct TUS upload to Bunny Stream.
+     */
+    @PostMapping("/upload-init")
+    public ResponseEntity<ApiResponse<ReelUploadInitResponse>> uploadInit(
+            @Valid @RequestBody ReelUploadInitRequest request,
+            @AuthenticationPrincipal UserPrincipal currentUser) {
+
+        ReelUploadInitResponse response = reelService.initUpload(request, currentUser.getId());
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.created("Bunny direct upload initialized successfully.", response));
+    }
+
+    /**
+     * Manual sync fallback to query Bunny Stream for encoding completion.
+     */
+    @PostMapping("/{id}/sync")
+    public ResponseEntity<ApiResponse<ReelFeedItemResponse>> syncReel(
+            @PathVariable Long id,
+            @AuthenticationPrincipal UserPrincipal currentUser) {
+
+        boolean isAdmin = currentUser != null && currentUser.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        Long userId = (currentUser != null) ? currentUser.getId() : null;
+        ReelFeedItemResponse response = reelService.syncReel(id, userId, isAdmin);
+        return ResponseEntity.ok(ApiResponse.success("Reel synced successfully.", response));
     }
 
     /**

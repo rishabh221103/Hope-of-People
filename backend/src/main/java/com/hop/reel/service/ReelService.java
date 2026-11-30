@@ -16,7 +16,10 @@ import com.hop.reel.repository.ReelReportRepository;
 import com.hop.reel.repository.ReelRepository;
 import com.hop.reel.security.StreamTokenService;
 import com.hop.reel.storage.StoredVideo;
+import com.hop.reel.storage.VideoProviderRegistry;
 import com.hop.reel.storage.VideoStorageProvider;
+import com.hop.reel.storage.BunnyVideoStorageProvider;
+import com.hop.reel.storage.LocalVideoStorageProvider;
 import com.hop.user.entity.User;
 import com.hop.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -26,9 +29,13 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.scheduling.annotation.Scheduled;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -43,7 +50,7 @@ public class ReelService {
     private final ReelReportRepository reelReportRepository;
     private final UserRepository userRepository;
     private final AssistanceRequestRepository assistanceRequestRepository;
-    private final VideoStorageProvider videoStorageProvider;
+    private final VideoProviderRegistry videoProviderRegistry;
     private final StreamTokenService streamTokenService;
     private final NotificationService notificationService;
 
@@ -78,7 +85,7 @@ public class ReelService {
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with ID: " + userId));
 
         // Store video through the storage provider abstraction
-        StoredVideo stored = videoStorageProvider.store(file, userId);
+        StoredVideo stored = videoProviderRegistry.getActiveProvider().store(file, userId);
 
         AssistanceRequest assistance = null;
         if (assistanceRequestId != null) {
@@ -111,6 +118,335 @@ public class ReelService {
         Reel saved = reelRepository.save(reel);
         log.info("Created new Reel ID: {} (status=LIVE) for user: {}", saved.getId(), user.getEmail());
         return mapToFeedItem(saved, userId);
+    }
+
+    /**
+     * Get active upload configuration ("bunny" or "local").
+     */
+    public ReelUploadConfigResponse getUploadConfig() {
+        return new ReelUploadConfigResponse(videoProviderRegistry.getActiveProviderName());
+    }
+
+    /**
+     * Initialize a direct client TUS upload to Bunny Stream.
+     * Capped at 5 UPLOADING status reels per user to protect quota.
+     */
+    @Transactional
+    public ReelUploadInitResponse initUpload(ReelUploadInitRequest request, Long userId) {
+        if (request.getConsentGiven() == null || !request.getConsentGiven()) {
+            throw new BadRequestException("You must confirm that this video does not expose personal details without consent.");
+        }
+
+        if (request.getCaption() == null || request.getCaption().trim().isBlank()) {
+            throw new BadRequestException("Caption cannot be blank.");
+        }
+
+        long uploadingCount = reelRepository.countByUserIdAndStatus(userId, ReelStatus.UPLOADING);
+        if (uploadingCount >= 5) {
+            throw new BadRequestException("You have reached the maximum cap of 5 in-progress video uploads. Please wait for current uploads to finish processing.");
+        }
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with ID: " + userId));
+
+        BunnyVideoStorageProvider bunny = videoProviderRegistry.getBunnyProvider();
+        String videoGuid = bunny.createVideo(request.getCaption().trim());
+
+        AssistanceRequest assistance = null;
+        if (request.getAssistanceRequestId() != null) {
+            assistance = assistanceRequestRepository.findById(request.getAssistanceRequestId()).orElse(null);
+        }
+
+        Reel reel = Reel.builder()
+                .user(user)
+                .storageProvider("bunny")
+                .storageKey(videoGuid)
+                .caption(request.getCaption().trim())
+                .category(request.getCategory() != null && !request.getCategory().isBlank() ? request.getCategory().trim() : "GENERAL")
+                .sourceLocation(request.getSourceLocation() != null ? request.getSourceLocation().trim() : null)
+                .supplierLink(request.getSupplierLink() != null ? request.getSupplierLink().trim() : null)
+                .businessIdeaId(request.getBusinessIdeaId())
+                .assistanceRequest(assistance)
+                .durationSec(15)
+                .durationSeconds(15)
+                .status(ReelStatus.UPLOADING)
+                .consentGiven(true)
+                .viewsCount(0L)
+                .likesCount(0)
+                .commentCount(0)
+                .sharesCount(0)
+                .build();
+
+        reel.setVideoUrl(bunny.getPlaybackUrl(reel));
+        reel.setThumbnailUrl(bunny.getThumbnailUrl(reel));
+
+        Reel saved = reelRepository.save(reel);
+        TusAuthData tus = bunny.generateTusAuth(videoGuid);
+        log.info("Initialized Bunny direct TUS upload: Reel ID={}, guid={}", saved.getId(), videoGuid);
+
+        return ReelUploadInitResponse.builder()
+                .reelId(saved.getId())
+                .videoGuid(videoGuid)
+                .libraryId(tus.libraryId())
+                .signature(tus.signature())
+                .expire(tus.expire())
+                .tusEndpoint(tus.tusEndpoint())
+                .build();
+    }
+
+    /**
+     * Process incoming Bunny Stream webhook notifications.
+     * Verifies raw HMAC-SHA256 signature against library Read-Only API key.
+     */
+    @Transactional
+    public void processWebhookEvent(byte[] rawBody, String signatureVersion, String signatureAlgorithm, String signatureHeader) {
+        if (!"v1".equalsIgnoreCase(signatureVersion) || !"hmac-sha256".equalsIgnoreCase(signatureAlgorithm)) {
+            throw new UnauthorizedException("Invalid or unsupported webhook signature headers.");
+        }
+
+        BunnyVideoStorageProvider bunny = videoProviderRegistry.getBunnyProvider();
+        if (!bunny.verifyWebhookSignature(rawBody, signatureHeader)) {
+            throw new UnauthorizedException("Webhook signature verification failed.");
+        }
+
+        BunnyWebhookPayload payload;
+        try {
+            payload = new ObjectMapper().readValue(rawBody, BunnyWebhookPayload.class);
+        } catch (Exception ex) {
+            log.error("Failed to parse Bunny webhook JSON: {}", ex.getMessage());
+            throw new BadRequestException("Invalid webhook JSON payload.");
+        }
+
+        if (payload == null || payload.getVideoLibraryId() == null || payload.getVideoGuid() == null) {
+            log.warn("Ignoring malformed Bunny webhook payload (missing libraryId or videoGuid)");
+            return;
+        }
+
+        if (!payload.getVideoLibraryId().toString().equals(bunny.getLibraryId())) {
+            log.warn("Ignoring Bunny webhook event for foreign library ID: {}", payload.getVideoLibraryId());
+            return;
+        }
+
+        String guid = payload.getVideoGuid();
+        Integer status = payload.getStatus();
+        log.info("Processing verified Bunny Stream webhook: guid={}, status={}, eventId={}", guid, status, payload.getEventId());
+
+        applyBunnyStatusUpdate(guid, status);
+    }
+
+    /**
+     * Manual sync fallback if a webhook was missed.
+     */
+    @Transactional
+    public ReelFeedItemResponse syncReel(Long reelId, Long currentUserId, boolean isAdmin) {
+        Reel reel = reelRepository.findById(reelId)
+                .orElseThrow(() -> new ResourceNotFoundException("Reel not found with ID: " + reelId));
+
+        if (!isAdmin && (currentUserId == null || !reel.getUser().getId().equals(currentUserId))) {
+            throw new UnauthorizedException("You are not authorized to sync this reel.");
+        }
+
+        if (!"bunny".equalsIgnoreCase(reel.getStorageProvider())) {
+            return mapToFeedItem(reel, currentUserId);
+        }
+
+        BunnyVideoStorageProvider bunny = videoProviderRegistry.getBunnyProvider();
+        BunnyVideoResponse video = bunny.getVideo(reel.getStorageKey());
+        if (video != null && video.getStatus() != null) {
+            applyBunnyStatusUpdate(reel.getStorageKey(), video.getStatus());
+        }
+
+        Reel refreshed = reelRepository.findById(reelId).orElse(reel);
+        return mapToFeedItem(refreshed, currentUserId);
+    }
+
+    /**
+     * Shared idempotent lifecycle state machine for Bunny video status codes.
+     */
+    @Transactional
+    public void applyBunnyStatusUpdate(String guid, Integer status) {
+        if (status == null || guid == null) return;
+
+        Reel reel = reelRepository.findByStorageKey(guid).orElse(null);
+        if (reel == null) {
+            log.info("No matching Reel found in DB for Bunny videoGuid: {}", guid);
+            return;
+        }
+
+        BunnyVideoStorageProvider bunny = videoProviderRegistry.getBunnyProvider();
+
+        switch (status) {
+            case 3, 4 -> {
+                // 3: Finished, 4: Resolution finished (video is ready to stream)
+                try {
+                    BunnyVideoResponse videoDetails = bunny.getVideo(guid);
+                    int duration = (videoDetails != null && videoDetails.getLength() != null) ? videoDetails.getLength() : 0;
+                    if (duration > 90) {
+                        log.warn("Reel ID {} exceeds 90s limit (length={}s). Marking REJECTED and deleting from Bunny.", reel.getId(), duration);
+                        reel.setStatus(ReelStatus.REJECTED);
+                        reel.setRejectionReason("Duration exceeds 90 seconds maximum limit.");
+                        bunny.delete(guid);
+                    } else {
+                        reel.setDurationSec(duration > 0 ? duration : reel.getDurationSec());
+                        reel.setDurationSeconds(duration > 0 ? duration : reel.getDurationSeconds());
+                        // Only transition if currently UPLOADING or PROCESSING, never downgrade LIVE or REJECTED
+                        if (reel.getStatus() == ReelStatus.UPLOADING || reel.getStatus() == ReelStatus.PROCESSING) {
+                            reel.setStatus(ReelStatus.PENDING_REVIEW);
+                            log.info("Reel ID {} transitioned to PENDING_REVIEW (duration={}s)", reel.getId(), duration);
+                        }
+                    }
+                } catch (Exception ex) {
+                    log.error("Failed to query video details for GUID {}: {}", guid, ex.getMessage());
+                    if (reel.getStatus() == ReelStatus.UPLOADING || reel.getStatus() == ReelStatus.PROCESSING) {
+                        reel.setStatus(ReelStatus.PENDING_REVIEW);
+                    }
+                }
+            }
+            case 5, 8 -> {
+                // 5: Failed, 8: PresignedUploadFailed
+                log.warn("Reel ID {} failed processing on Bunny (status={}). Marking REJECTED.", reel.getId(), status);
+                reel.setStatus(ReelStatus.REJECTED);
+                reel.setRejectionReason("Processing failed on cloud provider.");
+            }
+            case 0, 1, 2, 6, 7 -> {
+                // In-progress encoding states: transition to PROCESSING if currently UPLOADING
+                if (reel.getStatus() == ReelStatus.UPLOADING) {
+                    reel.setStatus(ReelStatus.PROCESSING);
+                    log.info("Reel ID {} transitioned from UPLOADING to PROCESSING", reel.getId());
+                }
+            }
+            default -> {
+                log.info("Ignoring undocumented Bunny status code: {}", status);
+            }
+        }
+
+        reelRepository.save(reel);
+    }
+
+    /**
+     * Stale cleanup: reels stuck in UPLOADING for more than 24 hours are marked REJECTED
+     * and their Bunny video is deleted to prevent orphaned quota usage.
+     */
+    @Scheduled(fixedDelay = 3600000)
+    @Transactional
+    public void cleanupStaleUploadingReels() {
+        java.time.Instant cutoff = java.time.Instant.now().minus(24, java.time.temporal.ChronoUnit.HOURS);
+        List<Reel> staleReels = reelRepository.findByStatusAndCreatedAtBefore(ReelStatus.UPLOADING, cutoff);
+        if (staleReels.isEmpty()) return;
+
+        log.info("Running stale cleanup: found {} reels stuck in UPLOADING for > 24 hours", staleReels.size());
+        BunnyVideoStorageProvider bunny = videoProviderRegistry.getBunnyProvider();
+
+        for (Reel r : staleReels) {
+            try {
+                r.setStatus(ReelStatus.REJECTED);
+                r.setRejectionReason("Upload timed out (exceeded 24 hours in UPLOADING status).");
+                reelRepository.save(r);
+
+                if ("bunny".equalsIgnoreCase(r.getStorageProvider()) && r.getStorageKey() != null) {
+                    bunny.delete(r.getStorageKey());
+                }
+                log.info("Cleaned up stale reel ID {} (storageKey: {})", r.getId(), r.getStorageKey());
+            } catch (Exception ex) {
+                log.warn("Error cleaning up stale reel ID {}: {}", r.getId(), ex.getMessage());
+            }
+        }
+    }
+
+    /**
+     * Migrate local disk reels to Bunny Stream cloud storage.
+     * Sequentially processes each reel to prevent rate-limit exhaustion.
+     * Local files are kept intact on disk as a safety measure.
+     *
+     * @param dryRun If true, previews migration candidates without changing DB or uploading.
+     * @return Detailed migration report.
+     */
+    public ReelMigrationResponse migrateLocalReelsToBunny(boolean dryRun) {
+        List<Reel> localReels = reelRepository.findByStorageProvider("local");
+        int found = localReels.size();
+
+        if (dryRun) {
+            List<ReelMigrationResponse.MigratedItemSummary> items = localReels.stream()
+                    .map(r -> new ReelMigrationResponse.MigratedItemSummary(
+                            r.getId(),
+                            r.getCaption(),
+                            r.getStorageKey(),
+                            "CANDIDATE"
+                    ))
+                    .toList();
+            return new ReelMigrationResponse(found, 0, 0, true, items, List.of());
+        }
+
+        BunnyVideoStorageProvider bunny = videoProviderRegistry.getBunnyProvider();
+        LocalVideoStorageProvider local = videoProviderRegistry.getLocalProvider();
+
+        int migrated = 0;
+        int failed = 0;
+        List<ReelMigrationResponse.MigratedItemSummary> items = new ArrayList<>();
+        List<ReelMigrationResponse.MigrationError> errors = new ArrayList<>();
+
+        for (Reel reel : localReels) {
+            String originalKey = reel.getStorageKey();
+            try {
+                // 1. Read local file from disk
+                Resource resource = local.load(originalKey);
+                if (!resource.exists() || !resource.isReadable()) {
+                    throw new IllegalStateException("Local video file not found or not readable: " + originalKey);
+                }
+                byte[] videoBytes = resource.getContentAsByteArray();
+
+                // 2. Create video object in Bunny Stream
+                String title = StringUtils.hasText(reel.getCaption()) ? reel.getCaption() : "HOP Reel " + reel.getId();
+                String videoGuid = bunny.createVideo(title);
+
+                // 3. Upload raw video bytes to Bunny Stream
+                bunny.uploadRawVideoBytes(videoGuid, videoBytes);
+
+                // 4. Poll getVideo until status >= 3 (ready) or 30s timeout
+                long startTime = System.currentTimeMillis();
+                boolean ready = false;
+                while (System.currentTimeMillis() - startTime < 30_000) {
+                    try {
+                        BunnyVideoResponse resp = bunny.getVideo(videoGuid);
+                        if (resp != null && resp.getStatus() != null && resp.getStatus() >= 3) {
+                            ready = true;
+                            if (resp.getLength() != null && resp.getLength() > 0) {
+                                reel.setDurationSec(resp.getLength());
+                            }
+                            break;
+                        }
+                    } catch (Exception pollEx) {
+                        log.debug("Polling Bunny video status: {}", pollEx.getMessage());
+                    }
+                    try {
+                        Thread.sleep(2000);
+                    } catch (InterruptedException ie) {
+                        Thread.currentThread().interrupt();
+                        break;
+                    }
+                }
+
+                // 5. Update reel record in database (local file remains on disk safely)
+                reel.setStorageProvider("bunny");
+                reel.setStorageKey(videoGuid);
+                reelRepository.save(reel);
+
+                migrated++;
+                items.add(new ReelMigrationResponse.MigratedItemSummary(
+                        reel.getId(),
+                        reel.getCaption(),
+                        videoGuid,
+                        ready ? "MIGRATED_READY" : "MIGRATED_PROCESSING"
+                ));
+                log.info("Successfully migrated reel ID {} (key: {}) to Bunny GUID {}", reel.getId(), originalKey, videoGuid);
+            } catch (Exception ex) {
+                log.error("Failed to migrate reel ID {} to Bunny: {}", reel.getId(), ex.getMessage(), ex);
+                failed++;
+                errors.add(new ReelMigrationResponse.MigrationError(reel.getId(), ex.getMessage()));
+            }
+        }
+
+        return new ReelMigrationResponse(found, migrated, failed, false, items, errors);
     }
 
     /**
@@ -180,7 +516,7 @@ public class ReelService {
             }
         }
 
-        return videoStorageProvider.load(reel.getStorageKey());
+        return videoProviderRegistry.getProvider(reel.getStorageProvider()).load(reel.getStorageKey());
     }
 
     public Reel getReelEntity(Long reelId) {
@@ -343,10 +679,11 @@ public class ReelService {
             throw new UnauthorizedException("You are not authorized to delete this reel.");
         }
 
-        // 1. Delete media file via storage provider
-        videoStorageProvider.delete(reel.getStorageKey());
+        // 1. Delete media file via appropriate storage provider
+        VideoStorageProvider provider = videoProviderRegistry.getProvider(reel.getStorageProvider());
+        provider.delete(reel.getStorageKey());
         if (reel.getThumbnailKey() != null) {
-            videoStorageProvider.delete(reel.getThumbnailKey());
+            provider.delete(reel.getThumbnailKey());
         }
 
         // 2. Cascade delete database records
@@ -425,10 +762,17 @@ public class ReelService {
     private ReelFeedItemResponse mapToFeedItem(Reel reel, Long currentUserId) {
         boolean likedByMe = currentUserId != null && reelLikeRepository.existsByReelIdAndUserId(reel.getId(), currentUserId);
 
-        // Attach short-lived streaming token to playback URL
-        String streamToken = streamTokenService.generateStreamToken(reel.getId(), currentUserId);
-        String playbackUrl = videoStorageProvider.getPlaybackUrl(reel) + "?t=" + streamToken;
-        String thumbnailUrl = videoStorageProvider.getThumbnailUrl(reel);
+        VideoStorageProvider provider = videoProviderRegistry.getProvider(reel.getStorageProvider());
+        String playbackUrl;
+        if ("bunny".equalsIgnoreCase(reel.getStorageProvider())) {
+            // Bunny HLS playback directly via CDN URL (no local stream token needed)
+            playbackUrl = provider.getPlaybackUrl(reel);
+        } else {
+            // Local storage uses signed stream token
+            String streamToken = streamTokenService.generateStreamToken(reel.getId(), currentUserId);
+            playbackUrl = provider.getPlaybackUrl(reel) + "?t=" + streamToken;
+        }
+        String thumbnailUrl = provider.getThumbnailUrl(reel);
 
         User creator = reel.getUser();
         String creatorName = (creator != null) ? creator.getFullName() : "Anonymous";

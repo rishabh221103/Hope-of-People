@@ -26,11 +26,11 @@ import java.util.UUID;
 
 /**
  * Local filesystem implementation of VideoStorageProvider.
- * Uses secure NIO with UUID naming, path-traversal defense, and MIME/magic-byte verification.
+ * Uses secure NIO with UUID naming, path-traversal defense, and MIME/magic-byte
+ * verification.
  */
 @Slf4j
-@Component
-@ConditionalOnProperty(name = "hop.video.provider", havingValue = "local", matchIfMissing = true)
+@Component("localVideoStorageProvider")
 public class LocalVideoStorageProvider implements VideoStorageProvider {
 
     private final Path videoStorageLocation;
@@ -64,7 +64,8 @@ public class LocalVideoStorageProvider implements VideoStorageProvider {
 
         String extension = getFileExtension(originalFilename).toLowerCase();
         if (!ALLOWED_EXTENSIONS.contains(extension)) {
-            throw new BadRequestException("File extension '" + extension + "' is not supported. Supported: .mp4, .webm");
+            throw new BadRequestException(
+                    "File extension '" + extension + "' is not supported. Supported: .mp4, .webm");
         }
 
         // Validate MIME type & magic bytes
@@ -113,7 +114,8 @@ public class LocalVideoStorageProvider implements VideoStorageProvider {
 
     @Override
     public void delete(String storageKey) {
-        if (storageKey == null || storageKey.isBlank()) return;
+        if (storageKey == null || storageKey.isBlank())
+            return;
         try {
             Path filePath = this.videoStorageLocation.resolve(storageKey).normalize();
             Files.deleteIfExists(filePath);
@@ -149,14 +151,16 @@ public class LocalVideoStorageProvider implements VideoStorageProvider {
                 return "video/webm";
             }
 
-            // MP4 magic bytes: typically offset 4..7 contains 'ftyp' (0x66, 0x74, 0x79, 0x70)
+            // MP4 magic bytes: typically offset 4..7 contains 'ftyp' (0x66, 0x74, 0x79,
+            // 0x70)
             if (read >= 8 && header[4] == 0x66 && header[5] == 0x74 && header[6] == 0x79 && header[7] == 0x70) {
                 return "video/mp4";
             }
 
             // Fallback content-type verification if extension matches
             String declaredContentType = file.getContentType();
-            if (declaredContentType != null && (declaredContentType.equalsIgnoreCase("video/mp4") || declaredContentType.equalsIgnoreCase("video/webm"))) {
+            if (declaredContentType != null && (declaredContentType.equalsIgnoreCase("video/mp4")
+                    || declaredContentType.equalsIgnoreCase("video/webm"))) {
                 return declaredContentType.toLowerCase();
             }
 

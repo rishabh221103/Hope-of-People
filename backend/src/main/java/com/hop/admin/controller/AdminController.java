@@ -6,11 +6,14 @@ import com.hop.admin.dto.UserStatusUpdateRequest;
 import com.hop.admin.service.AdminService;
 import com.hop.assistance.dto.AssistanceResponse;
 import com.hop.common.response.ApiResponse;
+import com.hop.reel.dto.ReelMigrationResponse;
+import com.hop.reel.service.ReelService;
 import com.hop.user.dto.UserProfileResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -19,6 +22,18 @@ import org.springframework.web.bind.annotation.*;
 public class AdminController {
 
     private final AdminService adminService;
+    private final ReelService reelService;
+
+    @PostMapping("/reels/migrate-to-bunny")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<ReelMigrationResponse>> migrateReelsToBunny(
+            @RequestParam(defaultValue = "true") boolean dryRun) {
+        ReelMigrationResponse report = reelService.migrateLocalReelsToBunny(dryRun);
+        return ResponseEntity.ok(ApiResponse.success(
+                dryRun ? "Reel migration simulation completed." : "Reel migration to Bunny Stream completed.",
+                report
+        ));
+    }
 
     @GetMapping("/users")
     public ResponseEntity<ApiResponse<Page<UserProfileResponse>>> getAllUsers(

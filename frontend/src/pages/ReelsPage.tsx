@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import Hls from 'hls.js';
 import { 
   Heart, 
   Share2, 
@@ -77,6 +78,7 @@ export const ReelsPage: React.FC = () => {
 
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
   const activeReelIdRef = useRef<number | null>(null);
+  const hlsRef = useRef<Hls | null>(null);
 
   // Initial feed loader
   const loadInitialFeed = useCallback(async (cat?: string) => {
@@ -150,27 +152,93 @@ export const ReelsPage: React.FC = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [currentIndex, reels.length, isCreateOpen, donationRequest, isCommentsOpen, reportModalReelId, isPlaying]);
 
+  // Cleanup HLS on unmount
+  useEffect(() => {
+    return () => {
+      if (hlsRef.current) {
+        hlsRef.current.destroy();
+        hlsRef.current = null;
+      }
+    };
+  }, []);
+
   // Video playback
   useEffect(() => {
     const activeReel = reels[currentIndex];
-    if (!activeReel) return;
+    const vid = videoRefs.current[currentIndex];
+    if (!activeReel || !vid) return;
 
-    videoRefs.current.forEach((vid, idx) => {
-      if (!vid) return;
-      if (idx === currentIndex) {
+    // Destroy existing HLS instance when switching reels
+    if (hlsRef.current) {
+      hlsRef.current.destroy();
+      hlsRef.current = null;
+    }
+
+    const url = activeReel.videoUrl;
+    const isHls = url && (url.includes('.m3u8') || url.endsWith('.m3u8'));
+
+    if (isHls) {
+      if (Hls.isSupported()) {
+        const hls = new Hls({
+          enableWorker: true,
+          lowLatencyMode: true,
+        });
+        hls.loadSource(url);
+        hls.attachMedia(vid);
+        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+          if (activeReelIdRef.current !== activeReel.id) {
+            activeReelIdRef.current = activeReel.id;
+            vid.currentTime = 0;
+            vid.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false));
+            reelService.incrementView(activeReel.id).catch(() => {});
+          } else if (isPlaying) {
+            vid.play().catch(() => {});
+          }
+        });
+        hls.on(Hls.Events.ERROR, (_event, data) => {
+          if (data.fatal) {
+            console.error('HLS stream error:', data.type, data.details);
+            switch (data.type) {
+              case Hls.ErrorTypes.NETWORK_ERROR:
+                hls.startLoad();
+                break;
+              case Hls.ErrorTypes.MEDIA_ERROR:
+                hls.recoverMediaError();
+                break;
+              default:
+                hls.destroy();
+                break;
+            }
+          }
+        });
+        hlsRef.current = hls;
+      } else if (vid.canPlayType('application/vnd.apple.mpegurl')) {
+        // Native Safari HLS
+        vid.src = url;
         if (activeReelIdRef.current !== activeReel.id) {
           activeReelIdRef.current = activeReel.id;
           vid.currentTime = 0;
           vid.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false));
           reelService.incrementView(activeReel.id).catch(() => {});
-        } else if (vid.paused && isPlaying) {
+        } else if (isPlaying) {
           vid.play().catch(() => {});
         }
-      } else {
-        vid.pause();
       }
-    });
-  }, [currentIndex, reels]);
+    } else if (url) {
+      // Local signed stream or direct MP4
+      if (vid.src !== url) {
+        vid.src = url;
+      }
+      if (activeReelIdRef.current !== activeReel.id) {
+        activeReelIdRef.current = activeReel.id;
+        vid.currentTime = 0;
+        vid.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false));
+        reelService.incrementView(activeReel.id).catch(() => {});
+      } else if (vid.paused && isPlaying) {
+        vid.play().catch(() => {});
+      }
+    }
+  }, [currentIndex, reels, isPlaying]);
 
   const goToNext = () => {
     if (currentIndex < reels.length - 1) {
@@ -638,7 +706,7 @@ export const ReelsPage: React.FC = () => {
             {/* Active Video Player */}
             <video
               ref={(el) => (videoRefs.current[currentIndex] = el)}
-              src={currentReel?.videoUrl}
+              src={currentReel?.videoUrl?.includes('.m3u8') ? undefined : currentReel?.videoUrl}
               poster={currentReel?.thumbnailUrl}
               style={{
                 width: '100%',

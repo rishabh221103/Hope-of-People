@@ -103,6 +103,29 @@ export interface CreateReelPayload {
   businessCampaignId?: number;
 }
 
+export interface ReelUploadConfig {
+  mode: 'local' | 'bunny';
+}
+
+export interface ReelUploadInitRequest {
+  caption: string;
+  category: string;
+  sourceLocation?: string;
+  supplierLink?: string;
+  consentGiven: boolean;
+  assistanceRequestId?: number;
+  businessIdeaId?: number;
+}
+
+export interface ReelUploadInitResponse {
+  reelId: number;
+  videoGuid: string;
+  libraryId: string;
+  signature: string;
+  expire: number;
+  tusEndpoint: string;
+}
+
 export const reelService = {
   getFeed: async (
     limit: number = 10,
@@ -189,6 +212,25 @@ export const reelService = {
   deleteReel: async (id: number): Promise<void> => {
     return request<void>(`/reels/${id}`, {
       method: 'DELETE',
+    });
+  },
+
+  getUploadConfig: async (): Promise<ReelUploadConfig> => {
+    return request<ReelUploadConfig>('/reels/upload-config', {
+      method: 'GET',
+    });
+  },
+
+  initUpload: async (payload: ReelUploadInitRequest): Promise<ReelUploadInitResponse> => {
+    return request<ReelUploadInitResponse>('/reels/upload-init', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  syncReel: async (id: number): Promise<ReelFeedItem> => {
+    return request<ReelFeedItem>(`/reels/${id}/sync`, {
+      method: 'POST',
     });
   },
 
