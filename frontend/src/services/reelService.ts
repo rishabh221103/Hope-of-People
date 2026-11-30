@@ -20,6 +20,7 @@ export interface ReelFeedItem {
   supplierLink?: string;
   businessIdeaId?: number;
   user: UserSummary;
+  status?: string;
 }
 
 export interface CursorPage<T> {

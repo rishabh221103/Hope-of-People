@@ -121,6 +121,50 @@ public class ReelService {
     }
 
     /**
+     * Create a reel directly with a URL. Status is initially PENDING_REVIEW.
+     */
+    @Transactional
+    public ReelFeedItemResponse createReel(CreateReelRequest request, Long userId) {
+        if (request.getCaption() == null || request.getCaption().trim().isBlank()) {
+            throw new BadRequestException("Caption cannot be blank.");
+        }
+        if (request.getVideoUrl() == null || request.getVideoUrl().trim().isBlank()) {
+            throw new BadRequestException("Video URL cannot be blank.");
+        }
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with ID: " + userId));
+
+        AssistanceRequest assistance = null;
+        if (request.getAssistanceRequestId() != null) {
+            assistance = assistanceRequestRepository.findById(request.getAssistanceRequestId()).orElse(null);
+        }
+
+        Reel reel = Reel.builder()
+                .user(user)
+                .storageProvider("url")
+                .storageKey("url-" + java.util.UUID.randomUUID())
+                .videoUrl(request.getVideoUrl().trim())
+                .thumbnailUrl(request.getThumbnailUrl())
+                .caption(request.getCaption().trim())
+                .category("GENERAL")
+                .durationSec(request.getDurationSeconds() != null ? request.getDurationSeconds() : 15)
+                .durationSeconds(request.getDurationSeconds() != null ? request.getDurationSeconds() : 15)
+                .assistanceRequest(assistance)
+                .status(ReelStatus.PENDING_REVIEW)
+                .consentGiven(true)
+                .viewsCount(0L)
+                .likesCount(0)
+                .commentCount(0)
+                .sharesCount(0)
+                .build();
+
+        Reel saved = reelRepository.save(reel);
+        log.info("Created new URL Reel ID: {} (status=PENDING_REVIEW) for user: {}", saved.getId(), user.getEmail());
+        return mapToFeedItem(saved, userId);
+    }
+
+    /**
      * Get active upload configuration ("bunny" or "local").
      */
     public ReelUploadConfigResponse getUploadConfig() {
@@ -804,6 +848,7 @@ public class ReelService {
                         .avatar(avatar)
                         .build())
                 .createdAt(reel.getCreatedAt())
+                .status(reel.getStatus() != null ? reel.getStatus().name() : null)
                 .build();
     }
 

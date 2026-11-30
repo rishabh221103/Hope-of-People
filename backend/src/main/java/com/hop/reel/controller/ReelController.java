@@ -3,6 +3,7 @@ package com.hop.reel.controller;
 import com.hop.common.exception.UnauthorizedException;
 import com.hop.common.pagination.CursorPage;
 import com.hop.common.response.ApiResponse;
+import com.hop.reel.dto.CreateReelRequest;
 import com.hop.reel.dto.ReelCommentRequest;
 import com.hop.reel.dto.ReelCommentResponse;
 import com.hop.reel.dto.ReelFeedItemResponse;
@@ -111,6 +112,19 @@ public class ReelController {
         Long userId = (currentUser != null) ? currentUser.getId() : null;
         ReelFeedItemResponse response = reelService.syncReel(id, userId, isAdmin);
         return ResponseEntity.ok(ApiResponse.success("Reel synced successfully.", response));
+    }
+
+    /**
+     * Create a new reel using a video URL. Status is set to PENDING_REVIEW.
+     */
+    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<ApiResponse<ReelFeedItemResponse>> createReel(
+            @Valid @RequestBody CreateReelRequest request,
+            @AuthenticationPrincipal UserPrincipal currentUser) {
+
+        ReelFeedItemResponse response = reelService.createReel(request, currentUser.getId());
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.created("Reel submitted successfully and is pending review.", response));
     }
 
     /**

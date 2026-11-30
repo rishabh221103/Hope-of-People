@@ -744,6 +744,7 @@ const AdminDashboardContent: React.FC = () => {
                     <th style={{ padding: '1rem' }}>Caption & Location</th>
                     <th style={{ padding: '1rem' }}>Creator</th>
                     <th style={{ padding: '1rem' }}>Category</th>
+                    <th style={{ padding: '1rem' }}>Review Status</th>
                     <th style={{ padding: '1rem' }}>Actions</th>
                   </tr>
                 </thead>
@@ -790,6 +791,18 @@ const AdminDashboardContent: React.FC = () => {
                           fontWeight: 700,
                         }}>
                           {reel.category}
+                        </span>
+                      </td>
+                      <td style={{ padding: '1rem' }}>
+                        <span style={{
+                          backgroundColor: reel.status === 'PROCESSING' || reel.status === 'UPLOADING' ? '#fef3c7' : '#fee2e2',
+                          color: reel.status === 'PROCESSING' || reel.status === 'UPLOADING' ? '#b45309' : '#dc2626',
+                          padding: '0.2rem 0.55rem',
+                          borderRadius: '6px',
+                          fontSize: '0.72rem',
+                          fontWeight: 700,
+                        }}>
+                          {reel.status || 'PENDING_REVIEW'}
                         </span>
                       </td>
                       <td style={{ padding: '1rem' }}>

@@ -31,6 +31,7 @@ public class ReelFeedItemResponse {
     private Long businessIdeaId;
     private UserSummary user;
     private Instant createdAt;
+    private String status;
 
     // Optional cause linkage for transparent proof
     private Long assistanceRequestId;

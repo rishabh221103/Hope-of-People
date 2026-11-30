@@ -179,7 +179,12 @@ export const CreateReelModal: React.FC<CreateReelModalProps> = ({
                 setUploadProgress(percentage);
                 setUploadStatusText(`Uploading video... ${percentage}%`);
               },
-              onSuccess: () => {
+              onSuccess: async () => {
+                try {
+                  await reelService.syncReel(initData.reelId);
+                } catch (syncErr) {
+                  console.warn('Sync reel after TUS upload:', syncErr);
+                }
                 resolve();
               },
             });
