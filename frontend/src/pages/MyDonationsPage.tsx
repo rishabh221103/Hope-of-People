@@ -18,7 +18,7 @@ export const MyDonationsPage: React.FC = () => {
   const totalDonated = donations.reduce((sum, d) => sum + (Number(d.amount) || 0), 0);
 
   return (
-    <div style={{ maxWidth: '1000px', margin: '0 auto', paddingBottom: '3rem' }}>
+    <div style={{ width: '100%', paddingBottom: '3rem' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '2rem', flexWrap: 'wrap', gap: '1rem' }}>
         <div>
           <span className="badge badge-active" style={{ marginBottom: '0.5rem', display: 'inline-block' }}>

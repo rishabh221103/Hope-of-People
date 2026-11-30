@@ -33,7 +33,12 @@ public class FileStorageService {
     );
 
     public FileStorageService(@Value("${app.upload.dir:uploads/documents}") String uploadDir) {
-        this.fileStorageLocation = Paths.get(uploadDir).toAbsolutePath().normalize();
+        Path primary = Paths.get(uploadDir).toAbsolutePath().normalize();
+        // Fallback: If running from root directory HOP but files are in backend/uploads/documents
+        if (!Files.exists(primary) && Files.exists(Paths.get("backend", uploadDir).toAbsolutePath().normalize())) {
+            primary = Paths.get("backend", uploadDir).toAbsolutePath().normalize();
+        }
+        this.fileStorageLocation = primary;
         try {
             Files.createDirectories(this.fileStorageLocation);
             log.info("Document storage directory initialized at: {}", this.fileStorageLocation);
@@ -74,6 +79,22 @@ public class FileStorageService {
     public Resource loadFileAsResource(String fileName) {
         try {
             Path filePath = this.fileStorageLocation.resolve(fileName).normalize();
+            if (!Files.exists(filePath)) {
+                // Check alternative relative paths in case working directory shifted
+                Path[] alternatives = new Path[]{
+                        Paths.get("backend/uploads/documents", fileName).toAbsolutePath().normalize(),
+                        Paths.get("uploads/documents", fileName).toAbsolutePath().normalize(),
+                        Paths.get("../uploads/documents", fileName).toAbsolutePath().normalize(),
+                        Paths.get("../backend/uploads/documents", fileName).toAbsolutePath().normalize()
+                };
+                for (Path alt : alternatives) {
+                    if (Files.exists(alt)) {
+                        filePath = alt;
+                        break;
+                    }
+                }
+            }
+
             Resource resource = new UrlResource(filePath.toUri());
             if (resource.exists() && resource.isReadable()) {
                 return resource;

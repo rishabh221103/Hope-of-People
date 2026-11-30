@@ -220,7 +220,7 @@ export const AssistanceRequestPage: React.FC = () => {
   }
 
   return (
-    <div style={{ maxWidth: '760px', margin: '1rem auto 3rem' }}>
+    <div style={{ width: '100%', maxWidth: '1000px', margin: '1rem auto 3rem' }}>
       <div style={{ marginBottom: '2rem' }}>
         <span className="badge badge-active" style={{ marginBottom: '0.5rem', display: 'inline-block' }}>
           Beneficiary Aid Application

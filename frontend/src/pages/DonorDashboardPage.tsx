@@ -89,7 +89,7 @@ export const DonorDashboardPage: React.FC = () => {
   const categories = ['ALL', 'EDUCATION', 'FOOD', 'UTILITIES', 'EMERGENCY', 'BUSINESS', 'MEDICAL', 'HOUSING', 'ELDER_CARE'];
 
   return (
-    <div style={{ maxWidth: '1200px', margin: '0 auto', paddingBottom: '3rem' }}>
+    <div style={{ width: '100%', paddingBottom: '3rem' }}>
       {/* Donor Hero Banner */}
       <div
         className="card"

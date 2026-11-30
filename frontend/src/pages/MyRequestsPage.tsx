@@ -54,7 +54,7 @@ export const MyRequestsPage: React.FC = () => {
   };
 
   return (
-    <div>
+    <div style={{ width: '100%', paddingBottom: '3rem' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem', flexWrap: 'wrap', gap: '1rem' }}>
         <div>
           <h1 style={{ fontSize: '2rem', fontWeight: 700 }}>My Assistance Applications</h1>

@@ -49,15 +49,26 @@ public class DocumentController {
         String email = (currentUser != null) ? currentUser.getUsername() : null;
         DocumentService.ResourceAndMetadata result = documentService.downloadDocument(documentId, email);
 
-        String disposition = (result.contentType() != null && 
-                (result.contentType().startsWith("image/") 
-                 || result.contentType().startsWith("video/")
-                 || result.contentType().contains("pdf")))
+        String rawType = result.contentType();
+        MediaType mediaType = MediaType.APPLICATION_OCTET_STREAM;
+        if (rawType != null && !rawType.isBlank()) {
+            try {
+                mediaType = MediaType.parseMediaType(rawType);
+            } catch (Exception ignored) {
+                // fallback to application/octet-stream
+            }
+        }
+
+        String disposition = (rawType != null && 
+                (rawType.startsWith("image/") 
+                 || rawType.startsWith("video/")
+                 || rawType.startsWith("audio/")
+                 || rawType.contains("pdf")))
                 ? "inline"
                 : "attachment";
 
         return ResponseEntity.ok()
-                .contentType(MediaType.parseMediaType(result.contentType()))
+                .contentType(mediaType)
                 .header(HttpHeaders.CONTENT_DISPOSITION, disposition + "; filename=\"" + result.originalFilename() + "\"")
                 .body(result.resource());
     }

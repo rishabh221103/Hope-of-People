@@ -22,7 +22,11 @@ import {
   FileText,
   Image as ImageIcon,
   Video,
-  Download
+  Download,
+  Eye,
+  X,
+  Volume2,
+  Search
 } from 'lucide-react';
 
 interface ErrorBoundaryProps {
@@ -97,9 +101,46 @@ const AdminDashboardContent: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [connectionError, setConnectionError] = useState<string | null>(null);
   const [reviewModalRequest, setReviewModalRequest] = useState<AssistanceRequestItem | null>(null);
+  const [viewDocsRequest, setViewDocsRequest] = useState<AssistanceRequestItem | null>(null);
   const [reviewAction, setReviewAction] = useState<'APPROVE' | 'REJECT'>('APPROVE');
   const [reviewRemarks, setReviewRemarks] = useState('');
   const [actionMessage, setActionMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
+  const [userSearchTerm, setUserSearchTerm] = useState('');
+  const [userRoleFilter, setUserRoleFilter] = useState<string>('ALL');
+  const [userStatusFilter, setUserStatusFilter] = useState<string>('ALL');
+
+  const filteredUsers = users.filter((u) => {
+    if (userRoleFilter !== 'ALL') {
+      const hasRole = u.roles?.some((r) => r.toUpperCase() === userRoleFilter || r.toUpperCase().includes(userRoleFilter));
+      if (!hasRole) return false;
+    }
+
+    if (userStatusFilter !== 'ALL' && u.status?.toUpperCase() !== userStatusFilter) {
+      return false;
+    }
+
+    if (!userSearchTerm.trim()) return true;
+    const q = userSearchTerm.toLowerCase().trim();
+    const fullName = `${u.firstName || ''} ${u.lastName || ''}`.toLowerCase();
+    const email = (u.email || '').toLowerCase();
+    const id = String(u.id);
+    const phone = (u.phone || '').toLowerCase();
+    const rolesStr = (u.roles || []).join(' ').toLowerCase();
+
+    return fullName.includes(q) || email.includes(q) || id === q || (`#${id}` === q) || phone.includes(q) || rolesStr.includes(q);
+  });
+
+  const getDocumentUrl = (doc: { id?: number; fileUrl?: string; fileName?: string }) => {
+    if (doc.id) {
+      return `/api/v1/documents/download/${doc.id}`;
+    }
+    if (doc.fileUrl) {
+      return doc.fileUrl.startsWith('/') || doc.fileUrl.startsWith('http')
+        ? doc.fileUrl
+        : `/api/v1/documents/download/${doc.fileUrl}`;
+    }
+    return '';
+  };
 
   const formatFileSize = (bytes?: number) => {
     if (!bytes || bytes <= 0) return '0 B';
@@ -224,6 +265,22 @@ const AdminDashboardContent: React.FC = () => {
     }
   };
 
+  const handleSyncReel = async (id: number) => {
+    try {
+      const updated = await reelService.syncReel(id);
+      setActionMessage({
+        text: `Reel #${id} cloud status synced: ${updated.status || 'Updated'}`,
+        type: 'success',
+      });
+      loadAllAdminData();
+    } catch (err: any) {
+      setActionMessage({
+        text: err?.message || 'Failed to sync reel with cloud.',
+        type: 'error',
+      });
+    }
+  };
+
   const handleDeletePodcast = async (id: number) => {
     if (!confirm(`Are you sure you want to delete Podcast episode #${id}?`)) return;
     try {
@@ -249,7 +306,7 @@ const AdminDashboardContent: React.FC = () => {
   };
 
   return (
-    <div style={{ maxWidth: '1280px', margin: '0 auto', padding: '1.5rem 1rem' }}>
+    <div style={{ width: '100%', maxWidth: '100%', margin: '0', padding: '0 0.5rem' }}>
       {/* Dedicated Admin Header (Light Theme) */}
       <div style={{
         background: 'linear-gradient(135deg, #ffffff 0%, #f8fafc 100%)',
@@ -643,21 +700,38 @@ const AdminDashboardContent: React.FC = () => {
                       </td>
                       <td style={{ padding: '1rem' }}>
                         {req.documents && req.documents.length > 0 ? (
-                          <span style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '0.35rem',
-                            backgroundColor: '#eff6ff',
-                            color: '#1d4ed8',
-                            border: '1px solid #bfdbfe',
-                            padding: '0.25rem 0.55rem',
-                            borderRadius: '6px',
-                            fontSize: '0.75rem',
-                            fontWeight: 700,
-                          }}>
+                          <button
+                            type="button"
+                            onClick={() => setViewDocsRequest(req)}
+                            title="Click to view and inspect all verification proof documents"
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '0.4rem',
+                              backgroundColor: '#eff6ff',
+                              color: '#1d4ed8',
+                              border: '1px solid #93c5fd',
+                              padding: '0.35rem 0.65rem',
+                              borderRadius: '8px',
+                              fontSize: '0.78rem',
+                              fontWeight: 700,
+                              cursor: 'pointer',
+                              transition: 'all 0.15s ease',
+                              boxShadow: '0 1px 2px rgba(37, 99, 235, 0.08)',
+                            }}
+                            onMouseEnter={(e) => {
+                              e.currentTarget.style.backgroundColor = '#dbeafe';
+                              e.currentTarget.style.borderColor = '#60a5fa';
+                            }}
+                            onMouseLeave={(e) => {
+                              e.currentTarget.style.backgroundColor = '#eff6ff';
+                              e.currentTarget.style.borderColor = '#93c5fd';
+                            }}
+                          >
                             <Paperclip size={13} />
-                            {req.documents.length} {req.documents.length === 1 ? 'file' : 'files'}
-                          </span>
+                            <span>{req.documents.length} {req.documents.length === 1 ? 'file' : 'files'}</span>
+                            <Eye size={13} style={{ marginLeft: '0.15rem', color: '#2563eb' }} />
+                          </button>
                         ) : (
                           <span style={{ color: '#94a3b8', fontSize: '0.75rem', fontStyle: 'italic' }}>
                             None attached
@@ -752,12 +826,40 @@ const AdminDashboardContent: React.FC = () => {
                   {pendingReels.map((reel) => (
                     <tr key={reel.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
                       <td style={{ padding: '1rem', fontWeight: 700, color: '#e11d48' }}>#{reel.id}</td>
-                      <td style={{ padding: '1rem', width: '140px' }}>
-                        <video
-                          src={reel.playbackUrl}
-                          style={{ width: '110px', height: '65px', objectFit: 'cover', borderRadius: '8px', backgroundColor: '#000000' }}
-                          controls
-                        />
+                      <td style={{ padding: '1rem', width: '150px' }}>
+                        <div style={{ position: 'relative', width: '120px', height: '68px', borderRadius: '8px', overflow: 'hidden', backgroundColor: '#0f172a' }}>
+                          {reel.thumbnailUrl ? (
+                            <img
+                              src={reel.thumbnailUrl}
+                              alt={reel.caption}
+                              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                              onError={(e) => { (e.currentTarget as HTMLElement).style.display = 'none'; }}
+                            />
+                          ) : (
+                            <video
+                              src={reel.playbackUrl}
+                              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                            />
+                          )}
+                          <a
+                            href={reel.playbackUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title="Open video playback in new tab"
+                            style={{
+                              position: 'absolute',
+                              inset: 0,
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              backgroundColor: 'rgba(0, 0, 0, 0.35)',
+                              color: '#ffffff',
+                              textDecoration: 'none',
+                            }}
+                          >
+                            <ExternalLink size={16} />
+                          </a>
+                        </div>
                       </td>
                       <td style={{ padding: '1rem' }}>
                         <div style={{ fontWeight: 600, color: '#0f172a', fontSize: '0.9rem' }}>{reel.caption}</div>
@@ -807,6 +909,25 @@ const AdminDashboardContent: React.FC = () => {
                       </td>
                       <td style={{ padding: '1rem' }}>
                         <div style={{ display: 'flex', gap: '0.5rem' }}>
+                          <button
+                            onClick={() => handleSyncReel(reel.id)}
+                            title="Refresh status from cloud provider"
+                            style={{
+                              backgroundColor: '#f1f5f9',
+                              color: '#475569',
+                              border: '1px solid #cbd5e1',
+                              borderRadius: '6px',
+                              padding: '0.4rem 0.65rem',
+                              fontSize: '0.78rem',
+                              fontWeight: 600,
+                              cursor: 'pointer',
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '4px',
+                            }}
+                          >
+                            <RefreshCw size={12} /> Sync
+                          </button>
                           <button
                             onClick={() => handleApproveReel(reel.id)}
                             style={{
@@ -961,77 +1082,277 @@ const AdminDashboardContent: React.FC = () => {
               <div>Loading users...</div>
             </div>
           ) : (
-            <div className="table-container" style={{ backgroundColor: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0', boxShadow: '0 2px 4px rgba(15, 23, 42, 0.04)' }}>
-              <table className="table" style={{ width: '100%' }}>
-                <thead>
-                  <tr style={{ borderBottom: '1px solid #e2e8f0', backgroundColor: '#f8fafc', color: '#475569', fontSize: '0.8rem', textAlign: 'left' }}>
-                    <th style={{ padding: '1rem' }}>ID</th>
-                    <th style={{ padding: '1rem' }}>User Name</th>
-                    <th style={{ padding: '1rem' }}>Email Address</th>
-                    <th style={{ padding: '1rem' }}>Assigned Roles</th>
-                    <th style={{ padding: '1rem' }}>Account Status</th>
-                    <th style={{ padding: '1rem' }}>Moderation Action</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {users.map((u) => (
-                    <tr key={u.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                      <td style={{ padding: '1rem', fontWeight: 700, color: '#0284c7' }}>#{u.id}</td>
-                      <td style={{ padding: '1rem', color: '#0f172a', fontWeight: 600 }}>{u.firstName} {u.lastName}</td>
-                      <td style={{ padding: '1rem', color: '#64748b', fontSize: '0.85rem' }}>{u.email}</td>
-                      <td style={{ padding: '1rem' }}>
-                        <div style={{ display: 'flex', gap: '0.3rem', flexWrap: 'wrap' }}>
-                          {u.roles?.map((r) => (
-                            <span 
-                              key={r} 
-                              style={{ 
-                                backgroundColor: r === 'ROLE_ADMIN' ? '#ffe4e6' : '#e0f2fe',
-                                color: r === 'ROLE_ADMIN' ? '#be123c' : '#0369a1',
-                                padding: '0.15rem 0.5rem',
-                                borderRadius: '4px',
-                                fontSize: '0.72rem',
+            <div>
+              {/* User Search & Filter Bar */}
+              <div style={{
+                backgroundColor: '#ffffff',
+                border: '1px solid #e2e8f0',
+                borderRadius: '14px',
+                padding: '1rem 1.25rem',
+                marginBottom: '1.25rem',
+                boxShadow: '0 1px 3px rgba(15, 23, 42, 0.03)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                flexWrap: 'wrap',
+                gap: '1rem',
+              }}>
+                {/* Search Input Box */}
+                <div style={{
+                  position: 'relative',
+                  flex: '1 1 320px',
+                  maxWidth: '520px',
+                }}>
+                  <Search
+                    size={18}
+                    color="#64748b"
+                    style={{
+                      position: 'absolute',
+                      left: '12px',
+                      top: '50%',
+                      transform: 'translateY(-50%)',
+                      pointerEvents: 'none',
+                    }}
+                  />
+                  <input
+                    type="text"
+                    value={userSearchTerm}
+                    onChange={(e) => setUserSearchTerm(e.target.value)}
+                    placeholder="Search user by name or email..."
+                    style={{
+                      width: '100%',
+                      padding: '0.6rem 2.25rem 0.6rem 2.35rem',
+                      backgroundColor: '#f8fafc',
+                      border: '1px solid #cbd5e1',
+                      borderRadius: '10px',
+                      fontSize: '0.85rem',
+                      color: '#0f172a',
+                      outline: 'none',
+                      transition: 'border-color 0.15s ease',
+                    }}
+                    onFocus={(e) => { e.currentTarget.style.borderColor = '#0284c7'; }}
+                    onBlur={(e) => { e.currentTarget.style.borderColor = '#cbd5e1'; }}
+                  />
+                  {userSearchTerm && (
+                    <button
+                      type="button"
+                      onClick={() => setUserSearchTerm('')}
+                      title="Clear search"
+                      style={{
+                        position: 'absolute',
+                        right: '10px',
+                        top: '50%',
+                        transform: 'translateY(-50%)',
+                        background: 'none',
+                        border: 'none',
+                        color: '#94a3b8',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        padding: '2px',
+                      }}
+                    >
+                      <X size={16} />
+                    </button>
+                  )}
+                </div>
+
+                {/* Role & Status Filter Dropdowns + Counter */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                    <span style={{ fontSize: '0.8rem', fontWeight: 600, color: '#64748b' }}>Role:</span>
+                    <select
+                      value={userRoleFilter}
+                      onChange={(e) => setUserRoleFilter(e.target.value)}
+                      style={{
+                        padding: '0.5rem 0.75rem',
+                        backgroundColor: '#f8fafc',
+                        border: '1px solid #cbd5e1',
+                        borderRadius: '8px',
+                        fontSize: '0.82rem',
+                        color: '#0f172a',
+                        fontWeight: 600,
+                        outline: 'none',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <option value="ALL">All Roles</option>
+                      <option value="ROLE_DONOR">Donor</option>
+                      <option value="ROLE_BENEFICIARY">Beneficiary</option>
+                      <option value="ROLE_ADMIN">Admin</option>
+                    </select>
+                  </div>
+
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                    <span style={{ fontSize: '0.8rem', fontWeight: 600, color: '#64748b' }}>Status:</span>
+                    <select
+                      value={userStatusFilter}
+                      onChange={(e) => setUserStatusFilter(e.target.value)}
+                      style={{
+                        padding: '0.5rem 0.75rem',
+                        backgroundColor: '#f8fafc',
+                        border: '1px solid #cbd5e1',
+                        borderRadius: '8px',
+                        fontSize: '0.82rem',
+                        color: '#0f172a',
+                        fontWeight: 600,
+                        outline: 'none',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <option value="ALL">All Statuses</option>
+                      <option value="ACTIVE">Active</option>
+                      <option value="SUSPENDED">Suspended</option>
+                    </select>
+                  </div>
+
+                  {(userSearchTerm || userRoleFilter !== 'ALL' || userStatusFilter !== 'ALL') && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setUserSearchTerm('');
+                        setUserRoleFilter('ALL');
+                        setUserStatusFilter('ALL');
+                      }}
+                      style={{
+                        backgroundColor: '#f1f5f9',
+                        border: '1px solid #cbd5e1',
+                        color: '#475569',
+                        padding: '0.45rem 0.75rem',
+                        borderRadius: '8px',
+                        fontSize: '0.8rem',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Reset
+                    </button>
+                  )}
+
+                  <span style={{
+                    backgroundColor: '#f0f9ff',
+                    color: '#0369a1',
+                    border: '1px solid #bae6fd',
+                    borderRadius: '8px',
+                    padding: '0.4rem 0.7rem',
+                    fontSize: '0.78rem',
+                    fontWeight: 700,
+                  }}>
+                    Showing {filteredUsers.length} of {users.length} {users.length === 1 ? 'user' : 'users'}
+                  </span>
+                </div>
+              </div>
+
+              {/* Table */}
+              <div className="table-container" style={{ backgroundColor: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0', boxShadow: '0 2px 4px rgba(15, 23, 42, 0.04)' }}>
+                <table className="table" style={{ width: '100%' }}>
+                  <thead>
+                    <tr style={{ borderBottom: '1px solid #e2e8f0', backgroundColor: '#f8fafc', color: '#475569', fontSize: '0.8rem', textAlign: 'left' }}>
+                      <th style={{ padding: '1rem' }}>ID</th>
+                      <th style={{ padding: '1rem' }}>User Name</th>
+                      <th style={{ padding: '1rem' }}>Email Address</th>
+                      <th style={{ padding: '1rem' }}>Assigned Roles</th>
+                      <th style={{ padding: '1rem' }}>Account Status</th>
+                      <th style={{ padding: '1rem' }}>Moderation Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredUsers.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} style={{ textAlign: 'center', padding: '3.5rem 1rem', color: '#64748b' }}>
+                          <Search size={32} color="#94a3b8" style={{ margin: '0 auto 0.5rem' }} />
+                          <div style={{ fontWeight: 700, fontSize: '1rem', color: '#0f172a' }}>No matching user accounts found</div>
+                          <div style={{ fontSize: '0.82rem', marginTop: '0.25rem', color: '#64748b' }}>
+                            {userSearchTerm
+                              ? `No user matches "${userSearchTerm}". Try another name, email, or clear the search.`
+                              : 'No users match the selected role or status filters.'}
+                          </div>
+                          {(userSearchTerm || userRoleFilter !== 'ALL' || userStatusFilter !== 'ALL') && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setUserSearchTerm('');
+                                setUserRoleFilter('ALL');
+                                setUserStatusFilter('ALL');
+                              }}
+                              style={{
+                                marginTop: '0.85rem',
+                                backgroundColor: '#0284c7',
+                                color: '#ffffff',
+                                border: 'none',
+                                padding: '0.45rem 0.9rem',
+                                borderRadius: '8px',
+                                fontSize: '0.8rem',
                                 fontWeight: 700,
+                                cursor: 'pointer',
                               }}
                             >
-                              {r.replace('ROLE_', '')}
+                              Clear Search & Filters
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredUsers.map((u) => (
+                        <tr key={u.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                          <td style={{ padding: '1rem', fontWeight: 700, color: '#0284c7' }}>#{u.id}</td>
+                          <td style={{ padding: '1rem', color: '#0f172a', fontWeight: 600 }}>{u.firstName} {u.lastName}</td>
+                          <td style={{ padding: '1rem', color: '#64748b', fontSize: '0.85rem' }}>{u.email}</td>
+                          <td style={{ padding: '1rem' }}>
+                            <div style={{ display: 'flex', gap: '0.3rem', flexWrap: 'wrap' }}>
+                              {u.roles?.map((r) => (
+                                <span 
+                                  key={r} 
+                                  style={{ 
+                                    backgroundColor: r === 'ROLE_ADMIN' ? '#ffe4e6' : '#e0f2fe',
+                                    color: r === 'ROLE_ADMIN' ? '#be123c' : '#0369a1',
+                                    padding: '0.15rem 0.5rem',
+                                    borderRadius: '4px',
+                                    fontSize: '0.72rem',
+                                    fontWeight: 700,
+                                  }}
+                                >
+                                  {r.replace('ROLE_', '')}
+                                </span>
+                              ))}
+                            </div>
+                          </td>
+                          <td style={{ padding: '1rem' }}>
+                            <span style={{
+                              backgroundColor: u.status === 'ACTIVE' ? '#dcfce7' : '#fee2e2',
+                              color: u.status === 'ACTIVE' ? '#15803d' : '#b91c1c',
+                              padding: '0.2rem 0.6rem',
+                              borderRadius: '6px',
+                              fontSize: '0.75rem',
+                              fontWeight: 700,
+                            }}>
+                              {u.status}
                             </span>
-                          ))}
-                        </div>
-                      </td>
-                      <td style={{ padding: '1rem' }}>
-                        <span style={{
-                          backgroundColor: u.status === 'ACTIVE' ? '#dcfce7' : '#fee2e2',
-                          color: u.status === 'ACTIVE' ? '#15803d' : '#b91c1c',
-                          padding: '0.2rem 0.6rem',
-                          borderRadius: '6px',
-                          fontSize: '0.75rem',
-                          fontWeight: 700,
-                        }}>
-                          {u.status}
-                        </span>
-                      </td>
-                      <td style={{ padding: '1rem' }}>
-                        <button
-                          onClick={() => handleStatusChange(u.id, u.status)}
-                          style={{
-                            backgroundColor: u.status === 'ACTIVE' ? '#fef2f2' : '#f0fdf4',
-                            color: u.status === 'ACTIVE' ? '#dc2626' : '#16a34a',
-                            border: `1px solid ${u.status === 'ACTIVE' ? '#fecaca' : '#bbf7d0'}`,
-                            borderRadius: '6px',
-                            padding: '0.35rem 0.8rem',
-                            fontSize: '0.78rem',
-                            fontWeight: 700,
-                            cursor: 'pointer',
-                            transition: 'all 0.15s ease',
-                          }}
-                        >
-                          {u.status === 'ACTIVE' ? 'Suspend Account' : 'Activate Account'}
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                          </td>
+                          <td style={{ padding: '1rem' }}>
+                            <button
+                              onClick={() => handleStatusChange(u.id, u.status)}
+                              style={{
+                                backgroundColor: u.status === 'ACTIVE' ? '#fef2f2' : '#f0fdf4',
+                                color: u.status === 'ACTIVE' ? '#dc2626' : '#16a34a',
+                                border: `1px solid ${u.status === 'ACTIVE' ? '#fecaca' : '#bbf7d0'}`,
+                                borderRadius: '6px',
+                                padding: '0.35rem 0.8rem',
+                                fontSize: '0.78rem',
+                                fontWeight: 700,
+                                cursor: 'pointer',
+                                transition: 'all 0.15s ease',
+                              }}
+                            >
+                              {u.status === 'ACTIVE' ? 'Suspend Account' : 'Activate Account'}
+                            </button>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
         </div>
@@ -1136,9 +1457,11 @@ const AdminDashboardContent: React.FC = () => {
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
                   {reviewModalRequest.documents.map((doc) => {
+                    const fileUrl = getDocumentUrl(doc);
                     const isImg = doc.fileType?.startsWith('image/') || /\.(jpg|jpeg|png|webp|gif)$/i.test(doc.fileName);
                     const isVid = doc.fileType?.startsWith('video/') || /\.(mp4|webm|mov|m4v)$/i.test(doc.fileName);
                     const isPdf = doc.fileType?.includes('pdf') || /\.pdf$/i.test(doc.fileName);
+                    const isAud = doc.fileType?.startsWith('audio/') || /\.(mp3|wav|ogg|m4a|aac)$/i.test(doc.fileName);
 
                     return (
                       <div
@@ -1155,7 +1478,7 @@ const AdminDashboardContent: React.FC = () => {
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'space-between',
-                          marginBottom: isImg || isVid || isPdf ? '0.75rem' : '0',
+                          marginBottom: isImg || isVid || isPdf || isAud ? '0.75rem' : '0',
                           gap: '0.75rem',
                           flexWrap: 'wrap',
                         }}>
@@ -1163,7 +1486,8 @@ const AdminDashboardContent: React.FC = () => {
                             {isImg && <ImageIcon size={18} color="#0284c7" style={{ flexShrink: 0 }} />}
                             {isVid && <Video size={18} color="#e11d48" style={{ flexShrink: 0 }} />}
                             {isPdf && <FileText size={18} color="#dc2626" style={{ flexShrink: 0 }} />}
-                            {!isImg && !isVid && !isPdf && <FileText size={18} color="#64748b" style={{ flexShrink: 0 }} />}
+                            {isAud && <Volume2 size={18} color="#7c3aed" style={{ flexShrink: 0 }} />}
+                            {!isImg && !isVid && !isPdf && !isAud && <FileText size={18} color="#64748b" style={{ flexShrink: 0 }} />}
                             <div style={{ minWidth: 0 }}>
                               <span style={{
                                 fontWeight: 700,
@@ -1182,7 +1506,7 @@ const AdminDashboardContent: React.FC = () => {
 
                           <div style={{ display: 'flex', gap: '0.4rem', flexShrink: 0 }}>
                             <a
-                              href={doc.fileUrl}
+                              href={fileUrl}
                               target="_blank"
                               rel="noopener noreferrer"
                               style={{
@@ -1203,7 +1527,7 @@ const AdminDashboardContent: React.FC = () => {
                               View / Enlarge
                             </a>
                             <a
-                              href={doc.fileUrl}
+                              href={fileUrl}
                               download={doc.fileName}
                               style={{
                                 display: 'inline-flex',
@@ -1235,9 +1559,9 @@ const AdminDashboardContent: React.FC = () => {
                             textAlign: 'center',
                             padding: '0.5rem',
                           }}>
-                            <a href={doc.fileUrl} target="_blank" rel="noopener noreferrer" title="Click to view full size">
+                            <a href={fileUrl} target="_blank" rel="noopener noreferrer" title="Click to view full size">
                               <img
-                                src={doc.fileUrl}
+                                src={fileUrl}
                                 alt={doc.fileName}
                                 style={{
                                   maxHeight: '220px',
@@ -1261,9 +1585,22 @@ const AdminDashboardContent: React.FC = () => {
                           }}>
                             <video
                               controls
-                              src={doc.fileUrl}
+                              src={fileUrl}
                               style={{ width: '100%', maxHeight: '240px', display: 'block' }}
                             />
+                          </div>
+                        )}
+
+                        {/* Audio Player */}
+                        {isAud && (
+                          <div style={{
+                            backgroundColor: '#f8fafc',
+                            borderRadius: '8px',
+                            border: '1px solid #e2e8f0',
+                            padding: '0.6rem',
+                            marginTop: '0.5rem',
+                          }}>
+                            <audio controls src={fileUrl} style={{ width: '100%' }} />
                           </div>
                         )}
 
@@ -1277,7 +1614,7 @@ const AdminDashboardContent: React.FC = () => {
                             backgroundColor: '#ffffff',
                           }}>
                             <iframe
-                              src={doc.fileUrl}
+                              src={fileUrl}
                               title={doc.fileName}
                               style={{ width: '100%', height: '260px', border: 'none' }}
                             />
@@ -1403,6 +1740,374 @@ const AdminDashboardContent: React.FC = () => {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+      {/* 5. Dedicated Verification Proof & Document Viewer Modal (Light Theme) */}
+      {viewDocsRequest && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          backgroundColor: 'rgba(15, 23, 42, 0.65)',
+          backdropFilter: 'blur(5px)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 1000,
+          padding: '1.5rem',
+        }}>
+          <div style={{
+            backgroundColor: '#ffffff',
+            borderRadius: '20px',
+            maxWidth: '900px',
+            width: '100%',
+            maxHeight: '90vh',
+            display: 'flex',
+            flexDirection: 'column',
+            overflow: 'hidden',
+            boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
+            border: '1px solid #e2e8f0',
+          }}>
+            {/* Header */}
+            <div style={{
+              padding: '1.25rem 1.75rem',
+              borderBottom: '1px solid #e2e8f0',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              backgroundColor: '#f8fafc',
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                <div style={{
+                  backgroundColor: '#eff6ff',
+                  border: '1px solid #bfdbfe',
+                  borderRadius: '10px',
+                  padding: '0.5rem',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: '#2563eb',
+                }}>
+                  <Paperclip size={22} />
+                </div>
+                <div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <h2 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#0f172a', margin: 0 }}>
+                      Verification Proof Documents
+                    </h2>
+                    <span style={{
+                      backgroundColor: '#e0f2fe',
+                      color: '#0369a1',
+                      borderRadius: '6px',
+                      padding: '0.15rem 0.5rem',
+                      fontSize: '0.75rem',
+                      fontWeight: 700,
+                    }}>
+                      Application #{viewDocsRequest.id}
+                    </span>
+                  </div>
+                  <p style={{ margin: '0.2rem 0 0', fontSize: '0.8rem', color: '#64748b' }}>
+                    {viewDocsRequest.title} • Submitted by <strong style={{ color: '#334155' }}>{viewDocsRequest.userFullName || 'Anonymous'}</strong> ({viewDocsRequest.userEmail || 'N/A'})
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setViewDocsRequest(null)}
+                style={{
+                  border: 'none',
+                  backgroundColor: '#f1f5f9',
+                  color: '#64748b',
+                  borderRadius: '50%',
+                  width: '36px',
+                  height: '36px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                  transition: 'background-color 0.15s ease',
+                }}
+                onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#e2e8f0'; }}
+                onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#f1f5f9'; }}
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {/* Content Body */}
+            <div style={{ padding: '1.5rem 1.75rem', overflowY: 'auto', flex: 1 }}>
+              {/* Notice Banner */}
+              <div style={{
+                backgroundColor: '#eff6ff',
+                border: '1px solid #bfdbfe',
+                borderRadius: '12px',
+                padding: '0.85rem 1rem',
+                marginBottom: '1.25rem',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.65rem',
+                color: '#1e40af',
+                fontSize: '0.82rem',
+              }}>
+                <FileText size={18} style={{ flexShrink: 0 }} />
+                <span>
+                  Attached verification proofs uploaded by the beneficiary. Admins can inspect bills, medical certificates, receipts, and media to verify the authenticity of the funding request.
+                </span>
+              </div>
+
+              {(!viewDocsRequest.documents || viewDocsRequest.documents.length === 0) ? (
+                <div style={{
+                  backgroundColor: '#f8fafc',
+                  border: '1px dashed #cbd5e1',
+                  borderRadius: '12px',
+                  padding: '3rem 1.5rem',
+                  textAlign: 'center',
+                  color: '#64748b',
+                }}>
+                  <AlertCircle size={32} color="#94a3b8" style={{ margin: '0 auto 0.75rem' }} />
+                  <strong style={{ display: 'block', color: '#334155', marginBottom: '0.25rem' }}>No Proof Files Uploaded</strong>
+                  <span style={{ fontSize: '0.82rem' }}>This beneficiary did not attach any document or media files with this application.</span>
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+                  {viewDocsRequest.documents.map((doc, index) => {
+                    const fileUrl = getDocumentUrl(doc);
+                    const isImg = doc.fileType?.startsWith('image/') || /\.(jpg|jpeg|png|webp|gif)$/i.test(doc.fileName);
+                    const isVid = doc.fileType?.startsWith('video/') || /\.(mp4|webm|mov|m4v)$/i.test(doc.fileName);
+                    const isPdf = doc.fileType?.includes('pdf') || /\.pdf$/i.test(doc.fileName);
+                    const isAud = doc.fileType?.startsWith('audio/') || /\.(mp3|wav|ogg|m4a|aac)$/i.test(doc.fileName);
+
+                    return (
+                      <div
+                        key={doc.id || index}
+                        style={{
+                          backgroundColor: '#ffffff',
+                          border: '1px solid #e2e8f0',
+                          borderRadius: '14px',
+                          padding: '1.25rem',
+                          boxShadow: '0 2px 4px rgba(15, 23, 42, 0.04)',
+                        }}
+                      >
+                        {/* File details bar */}
+                        <div style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          marginBottom: '0.85rem',
+                          gap: '0.75rem',
+                          flexWrap: 'wrap',
+                        }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', minWidth: 0, flex: 1 }}>
+                            <div style={{
+                              backgroundColor: isImg ? '#eff6ff' : isPdf ? '#fef2f2' : isVid ? '#fff1f2' : isAud ? '#faf5ff' : '#f8fafc',
+                              border: `1px solid ${isImg ? '#bfdbfe' : isPdf ? '#fecaca' : isVid ? '#fecdd3' : isAud ? '#e9d5ff' : '#e2e8f0'}`,
+                              borderRadius: '8px',
+                              padding: '0.45rem',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                            }}>
+                              {isImg && <ImageIcon size={20} color="#0284c7" />}
+                              {isVid && <Video size={20} color="#e11d48" />}
+                              {isPdf && <FileText size={20} color="#dc2626" />}
+                              {isAud && <Volume2 size={20} color="#7c3aed" />}
+                              {!isImg && !isVid && !isPdf && !isAud && <FileText size={20} color="#64748b" />}
+                            </div>
+                            <div style={{ minWidth: 0 }}>
+                              <strong style={{
+                                fontSize: '0.9rem',
+                                color: '#0f172a',
+                                display: 'block',
+                                wordBreak: 'break-all',
+                              }}>
+                                {doc.fileName}
+                              </strong>
+                              <span style={{ fontSize: '0.75rem', color: '#64748b' }}>
+                                Size: {formatFileSize(doc.fileSizeBytes)} • Format: {doc.fileType || 'Document'}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div style={{ display: 'flex', gap: '0.5rem', flexShrink: 0 }}>
+                            <a
+                              href={fileUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '0.4rem',
+                                backgroundColor: '#2563eb',
+                                color: '#ffffff',
+                                border: 'none',
+                                padding: '0.45rem 0.85rem',
+                                borderRadius: '8px',
+                                fontSize: '0.78rem',
+                                fontWeight: 700,
+                                textDecoration: 'none',
+                                boxShadow: '0 1px 3px rgba(37, 99, 235, 0.2)',
+                              }}
+                            >
+                              <ExternalLink size={14} />
+                              Open in New Window
+                            </a>
+                            <a
+                              href={fileUrl}
+                              download={doc.fileName}
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '0.4rem',
+                                backgroundColor: '#f1f5f9',
+                                color: '#334155',
+                                border: '1px solid #cbd5e1',
+                                padding: '0.45rem 0.85rem',
+                                borderRadius: '8px',
+                                fontSize: '0.78rem',
+                                fontWeight: 700,
+                                textDecoration: 'none',
+                              }}
+                            >
+                              <Download size={14} />
+                              Download
+                            </a>
+                          </div>
+                        </div>
+
+                        {/* Image Preview */}
+                        {isImg && (
+                          <div style={{
+                            backgroundColor: '#f8fafc',
+                            borderRadius: '10px',
+                            border: '1px solid #e2e8f0',
+                            padding: '0.75rem',
+                            textAlign: 'center',
+                          }}>
+                            <a href={fileUrl} target="_blank" rel="noopener noreferrer" title="Click to inspect high-resolution image in new tab">
+                              <img
+                                src={fileUrl}
+                                alt={doc.fileName}
+                                style={{
+                                  maxHeight: '400px',
+                                  maxWidth: '100%',
+                                  objectFit: 'contain',
+                                  borderRadius: '6px',
+                                  cursor: 'zoom-in',
+                                }}
+                              />
+                            </a>
+                            <div style={{ marginTop: '0.4rem', fontSize: '0.75rem', color: '#64748b' }}>
+                              Click image above to view full-resolution in new tab ↗
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Video Player */}
+                        {isVid && (
+                          <div style={{
+                            backgroundColor: '#000000',
+                            borderRadius: '10px',
+                            overflow: 'hidden',
+                          }}>
+                            <video
+                              controls
+                              src={fileUrl}
+                              style={{ width: '100%', maxHeight: '360px', display: 'block' }}
+                            />
+                          </div>
+                        )}
+
+                        {/* Audio Player */}
+                        {isAud && (
+                          <div style={{
+                            backgroundColor: '#f8fafc',
+                            borderRadius: '10px',
+                            border: '1px solid #e2e8f0',
+                            padding: '0.75rem',
+                          }}>
+                            <audio controls src={fileUrl} style={{ width: '100%' }} />
+                          </div>
+                        )}
+
+                        {/* PDF / Bill Inline Embed */}
+                        {isPdf && (
+                          <div style={{
+                            border: '1px solid #cbd5e1',
+                            borderRadius: '10px',
+                            overflow: 'hidden',
+                            backgroundColor: '#ffffff',
+                          }}>
+                            <iframe
+                              src={fileUrl}
+                              title={doc.fileName}
+                              style={{ width: '100%', height: '420px', border: 'none' }}
+                            />
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* Modal Footer */}
+            <div style={{
+              padding: '1.25rem 1.75rem',
+              borderTop: '1px solid #e2e8f0',
+              backgroundColor: '#f8fafc',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '1rem',
+            }}>
+              <button
+                type="button"
+                onClick={() => setViewDocsRequest(null)}
+                style={{
+                  backgroundColor: '#ffffff',
+                  border: '1px solid #cbd5e1',
+                  color: '#475569',
+                  padding: '0.65rem 1.25rem',
+                  borderRadius: '10px',
+                  fontWeight: 600,
+                  fontSize: '0.85rem',
+                  cursor: 'pointer',
+                }}
+              >
+                Close Viewer
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  const target = viewDocsRequest;
+                  setViewDocsRequest(null);
+                  setReviewModalRequest(target);
+                  setReviewAction('APPROVE');
+                }}
+                style={{
+                  background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+                  color: '#ffffff',
+                  border: 'none',
+                  borderRadius: '10px',
+                  padding: '0.65rem 1.4rem',
+                  fontSize: '0.85rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.5rem',
+                  boxShadow: '0 2px 4px rgba(16, 185, 129, 0.25)',
+                }}
+              >
+                <span>Proceed to Review & Authorize</span>
+                <span>➔</span>
+              </button>
+            </div>
           </div>
         </div>
       )}
