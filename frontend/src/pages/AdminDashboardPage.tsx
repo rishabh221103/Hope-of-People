@@ -121,7 +121,7 @@ const AdminDashboardContent: React.FC = () => {
         adminService.getMetrics().catch(() => null),
         adminService.getReviewQueue().catch(() => []),
         adminService.getAllUsers(0, 50).catch(() => []),
-        reelService.getAdminQueue('PENDING_REVIEW').catch(() => []),
+        reelService.getAdminQueue().catch(() => []),
         podcastService.getPodcasts().catch(() => []),
       ]);
 
