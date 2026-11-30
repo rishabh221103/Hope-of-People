@@ -1041,19 +1041,241 @@ const AdminDashboardContent: React.FC = () => {
             backgroundColor: '#ffffff',
             border: '1px solid #e2e8f0',
             borderRadius: '20px',
-            maxWidth: '560px',
+            maxWidth: '700px',
             width: '100%',
+            maxHeight: '90vh',
+            overflowY: 'auto',
             padding: '2rem',
             boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)',
           }}>
             <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#0f172a', margin: '0 0 0.5rem 0' }}>
               Authorize Beneficiary Application #{reviewModalRequest.id}
             </h3>
-            <p style={{ fontSize: '0.88rem', color: '#475569', margin: '0 0 1.5rem 0', lineHeight: 1.5 }}>
+            <p style={{ fontSize: '0.88rem', color: '#475569', margin: '0 0 1rem 0', lineHeight: 1.5 }}>
               Application: <strong style={{ color: '#0f172a' }}>{reviewModalRequest.title}</strong> by <strong style={{ color: '#0f172a' }}>{reviewModalRequest.userFullName}</strong>
               <br />
               Requested Funding: <strong style={{ color: '#059669' }}>${Number(reviewModalRequest.targetAmount || 0).toLocaleString()}</strong> ({reviewModalRequest.category})
             </p>
+
+            {reviewModalRequest.description && (
+              <div style={{
+                backgroundColor: '#f8fafc',
+                border: '1px solid #e2e8f0',
+                borderRadius: '10px',
+                padding: '0.85rem 1rem',
+                marginBottom: '1.25rem',
+                fontSize: '0.84rem',
+                color: '#334155',
+                lineHeight: 1.5,
+              }}>
+                <strong style={{ display: 'block', color: '#0f172a', marginBottom: '0.25rem', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                  Applicant's Need Description:
+                </strong>
+                {reviewModalRequest.description}
+              </div>
+            )}
+
+            {/* Attached Verification Documents Section */}
+            <div style={{
+              backgroundColor: '#f8fafc',
+              border: '1px solid #e2e8f0',
+              borderRadius: '14px',
+              padding: '1.25rem',
+              marginBottom: '1.5rem',
+            }}>
+              <div style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                marginBottom: '0.75rem',
+              }}>
+                <h4 style={{
+                  fontSize: '0.88rem',
+                  fontWeight: 800,
+                  color: '#0f172a',
+                  margin: 0,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.45rem',
+                }}>
+                  <Paperclip size={16} color="#2563eb" />
+                  Attached Verification Documents & Media ({reviewModalRequest.documents?.length || 0})
+                </h4>
+                {reviewModalRequest.documents && reviewModalRequest.documents.length > 0 && (
+                  <span style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 600 }}>
+                    Uploaded for Admin Verification
+                  </span>
+                )}
+              </div>
+
+              {(!reviewModalRequest.documents || reviewModalRequest.documents.length === 0) ? (
+                <div style={{
+                  backgroundColor: '#ffffff',
+                  border: '1px dashed #cbd5e1',
+                  borderRadius: '10px',
+                  padding: '1rem',
+                  textAlign: 'center',
+                  color: '#64748b',
+                  fontSize: '0.82rem',
+                }}>
+                  No additional bills, receipts, images, or videos attached to this request.
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+                  {reviewModalRequest.documents.map((doc) => {
+                    const isImg = doc.fileType?.startsWith('image/') || /\.(jpg|jpeg|png|webp|gif)$/i.test(doc.fileName);
+                    const isVid = doc.fileType?.startsWith('video/') || /\.(mp4|webm|mov|m4v)$/i.test(doc.fileName);
+                    const isPdf = doc.fileType?.includes('pdf') || /\.pdf$/i.test(doc.fileName);
+
+                    return (
+                      <div
+                        key={doc.id}
+                        style={{
+                          backgroundColor: '#ffffff',
+                          border: '1px solid #e2e8f0',
+                          borderRadius: '12px',
+                          padding: '0.9rem',
+                          boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04)',
+                        }}
+                      >
+                        <div style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          marginBottom: isImg || isVid || isPdf ? '0.75rem' : '0',
+                          gap: '0.75rem',
+                          flexWrap: 'wrap',
+                        }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', minWidth: 0, flex: 1 }}>
+                            {isImg && <ImageIcon size={18} color="#0284c7" style={{ flexShrink: 0 }} />}
+                            {isVid && <Video size={18} color="#e11d48" style={{ flexShrink: 0 }} />}
+                            {isPdf && <FileText size={18} color="#dc2626" style={{ flexShrink: 0 }} />}
+                            {!isImg && !isVid && !isPdf && <FileText size={18} color="#64748b" style={{ flexShrink: 0 }} />}
+                            <div style={{ minWidth: 0 }}>
+                              <span style={{
+                                fontWeight: 700,
+                                fontSize: '0.84rem',
+                                color: '#0f172a',
+                                display: 'block',
+                                wordBreak: 'break-all',
+                              }}>
+                                {doc.fileName}
+                              </span>
+                              <span style={{ fontSize: '0.72rem', color: '#64748b' }}>
+                                {formatFileSize(doc.fileSizeBytes)} • {doc.fileType || 'Document'}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div style={{ display: 'flex', gap: '0.4rem', flexShrink: 0 }}>
+                            <a
+                              href={doc.fileUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '0.35rem',
+                                backgroundColor: '#f1f5f9',
+                                color: '#0f172a',
+                                border: '1px solid #cbd5e1',
+                                padding: '0.35rem 0.65rem',
+                                borderRadius: '6px',
+                                fontSize: '0.75rem',
+                                fontWeight: 700,
+                                textDecoration: 'none',
+                              }}
+                            >
+                              <ExternalLink size={13} />
+                              View / Enlarge
+                            </a>
+                            <a
+                              href={doc.fileUrl}
+                              download={doc.fileName}
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '0.35rem',
+                                backgroundColor: '#ffffff',
+                                color: '#475569',
+                                border: '1px solid #cbd5e1',
+                                padding: '0.35rem 0.65rem',
+                                borderRadius: '6px',
+                                fontSize: '0.75rem',
+                                fontWeight: 600,
+                                textDecoration: 'none',
+                              }}
+                            >
+                              <Download size={13} />
+                              Download
+                            </a>
+                          </div>
+                        </div>
+
+                        {/* Image Preview (Bills / Photos / Receipts) */}
+                        {isImg && (
+                          <div style={{
+                            backgroundColor: '#f8fafc',
+                            borderRadius: '8px',
+                            border: '1px solid #f1f5f9',
+                            overflow: 'hidden',
+                            textAlign: 'center',
+                            padding: '0.5rem',
+                          }}>
+                            <a href={doc.fileUrl} target="_blank" rel="noopener noreferrer" title="Click to view full size">
+                              <img
+                                src={doc.fileUrl}
+                                alt={doc.fileName}
+                                style={{
+                                  maxHeight: '220px',
+                                  maxWidth: '100%',
+                                  objectFit: 'contain',
+                                  borderRadius: '6px',
+                                  cursor: 'pointer',
+                                }}
+                              />
+                            </a>
+                          </div>
+                        )}
+
+                        {/* Video Player */}
+                        {isVid && (
+                          <div style={{
+                            backgroundColor: '#000000',
+                            borderRadius: '8px',
+                            overflow: 'hidden',
+                            marginTop: '0.5rem',
+                          }}>
+                            <video
+                              controls
+                              src={doc.fileUrl}
+                              style={{ width: '100%', maxHeight: '240px', display: 'block' }}
+                            />
+                          </div>
+                        )}
+
+                        {/* PDF / Bill Inline Embed */}
+                        {isPdf && (
+                          <div style={{
+                            border: '1px solid #e2e8f0',
+                            borderRadius: '8px',
+                            overflow: 'hidden',
+                            marginTop: '0.5rem',
+                            backgroundColor: '#ffffff',
+                          }}>
+                            <iframe
+                              src={doc.fileUrl}
+                              title={doc.fileName}
+                              style={{ width: '100%', height: '260px', border: 'none' }}
+                            />
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
 
             <form onSubmit={handleReviewSubmit}>
               <div style={{ marginBottom: '1.25rem' }}>
