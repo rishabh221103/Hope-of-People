@@ -372,7 +372,7 @@ const AdminDashboardContent: React.FC = () => {
             <span>Aid Requests to Review</span>
             <HeartHandshake size={20} color="#d97706" />
           </div>
-          <div style={{ fontSize: '2rem', fontWeight: 800, color: '#d97706', margin: '0.4rem 0' }}>
+          <div style={{ fontSize: '2rem', fontWeight: 800, color: '#000000', margin: '0.4rem 0' }}>
             {queue.length}
           </div>
           <div style={{ fontSize: '0.78rem', color: '#64748b' }}>
@@ -391,7 +391,7 @@ const AdminDashboardContent: React.FC = () => {
             <span>Pending Video Reels</span>
             <Film size={20} color="#e11d48" />
           </div>
-          <div style={{ fontSize: '2rem', fontWeight: 800, color: '#e11d48', margin: '0.4rem 0' }}>
+          <div style={{ fontSize: '2rem', fontWeight: 800, color: '#000000', margin: '0.4rem 0' }}>
             {pendingReels.length}
           </div>
           <div style={{ fontSize: '0.78rem', color: '#64748b' }}>
@@ -410,7 +410,7 @@ const AdminDashboardContent: React.FC = () => {
             <span>Published Podcasts</span>
             <Headphones size={20} color="#7c3aed" />
           </div>
-          <div style={{ fontSize: '2rem', fontWeight: 800, color: '#7c3aed', margin: '0.4rem 0' }}>
+          <div style={{ fontSize: '2rem', fontWeight: 800, color: '#000000', margin: '0.4rem 0' }}>
             {podcasts.length}
           </div>
           <div style={{ fontSize: '0.78rem', color: '#64748b' }}>
@@ -429,7 +429,7 @@ const AdminDashboardContent: React.FC = () => {
             <span>Funds Mobilized</span>
             <DollarSign size={20} color="#059669" />
           </div>
-          <div style={{ fontSize: '2rem', fontWeight: 800, color: '#059669', margin: '0.4rem 0' }}>
+          <div style={{ fontSize: '2rem', fontWeight: 800, color: '#000000', margin: '0.4rem 0' }}>
             ${Number(metrics?.totalRaisedAmount || 0).toLocaleString()}
           </div>
           <div style={{ fontSize: '0.78rem', color: '#64748b' }}>
