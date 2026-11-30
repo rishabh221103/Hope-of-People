@@ -21,7 +21,68 @@ import {
   Trash2
 } from 'lucide-react';
 
-export const AdminDashboardPage: React.FC = () => {
+interface ErrorBoundaryProps {
+  children: React.ReactNode;
+}
+interface ErrorBoundaryState {
+  hasError: boolean;
+  error: Error | null;
+}
+
+class AdminErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoundaryState> {
+  constructor(props: ErrorBoundaryProps) {
+    super(props);
+    this.state = { hasError: false, error: null };
+  }
+
+  static getDerivedStateFromError(error: Error) {
+    return { hasError: true, error };
+  }
+
+  componentDidCatch(error: Error, errorInfo: any) {
+    console.error('Admin Panel rendering error:', error, errorInfo);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div style={{ maxWidth: '900px', margin: '4rem auto', padding: '2rem', backgroundColor: '#0f172a', border: '1px solid #ef4444', borderRadius: '16px', color: '#f8fafc' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1rem' }}>
+            <AlertCircle size={28} color="#ef4444" />
+            <h2 style={{ color: '#ef4444', margin: 0, fontSize: '1.5rem', fontWeight: 800 }}>Admin Panel Display Alert</h2>
+          </div>
+          <p style={{ color: '#94a3b8', lineHeight: 1.5 }}>
+            A client-side display error occurred while rendering the administrative dashboard:
+          </p>
+          <pre style={{ backgroundColor: '#1e293b', padding: '1rem', borderRadius: '8px', color: '#f87171', overflowX: 'auto', fontSize: '0.85rem' }}>
+            {this.state.error?.message || 'Unknown render error'}
+          </pre>
+          <button 
+            onClick={() => {
+              this.setState({ hasError: false, error: null });
+              window.location.reload();
+            }} 
+            style={{ 
+              marginTop: '1.25rem', 
+              padding: '0.65rem 1.25rem', 
+              backgroundColor: '#3b82f6', 
+              color: '#ffffff', 
+              border: 'none', 
+              borderRadius: '8px', 
+              cursor: 'pointer', 
+              fontWeight: 700 
+            }}
+          >
+            Refresh Admin Portal
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+const AdminDashboardContent: React.FC = () => {
   const [metrics, setMetrics] = useState<AdminMetrics | null>(null);
   const [queue, setQueue] = useState<AssistanceRequestItem[]>([]);
   const [users, setUsers] = useState<UserProfile[]>([]);
@@ -52,17 +113,21 @@ export const AdminDashboardPage: React.FC = () => {
         podcastService.getPodcasts().catch(() => []),
       ]);
 
-      if (!m && q.length === 0 && (!u || (Array.isArray(u) && u.length === 0))) {
+      const queueList = Array.isArray(q) ? q : (q as any)?.content || [];
+      const userList = Array.isArray(u) ? u : (u as any)?.content || [];
+      const reelList = Array.isArray(r) ? r : (r as any)?.content || [];
+      const podcastList = Array.isArray(p) ? p : (p as any)?.content || [];
+
+      if (!m && queueList.length === 0 && userList.length === 0) {
         // Backend could be offline
         setConnectionError('Backend server is offline or unreachable. Please verify the backend is running on port 8080.');
       }
 
       setMetrics(m);
-      setQueue(q || []);
-      const userList = Array.isArray(u) ? u : (u as any)?.content || [];
+      setQueue(queueList);
       setUsers(userList);
-      setPendingReels(r || []);
-      setPodcasts(p || []);
+      setPendingReels(reelList);
+      setPodcasts(podcastList);
     } catch (err: any) {
       console.error('Failed to load admin dashboard data', err);
       setConnectionError('Cannot reach backend server. Please verify your backend process is running.');
@@ -357,10 +422,10 @@ export const AdminDashboardPage: React.FC = () => {
             <DollarSign size={20} color="#10b981" />
           </div>
           <div style={{ fontSize: '2rem', fontWeight: 800, color: '#10b981', margin: '0.4rem 0' }}>
-            ${(metrics?.totalRaisedAmount || 0).toLocaleString()}
+            ${Number(metrics?.totalRaisedAmount || 0).toLocaleString()}
           </div>
           <div style={{ fontSize: '0.78rem', color: '#64748b' }}>
-            Target: ${(metrics?.totalTargetAmount || 0).toLocaleString()}
+            Target: ${Number(metrics?.totalTargetAmount || 0).toLocaleString()}
           </div>
         </div>
       </div>
@@ -550,7 +615,7 @@ export const AdminDashboardPage: React.FC = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {queue.map((req) => (
+                  {(queue || []).map((req) => (
                     <tr key={req.id} style={{ borderBottom: '1px solid #1e293b' }}>
                       <td style={{ padding: '1rem', fontWeight: 700, color: '#f43f5e' }}>#{req.id}</td>
                       <td style={{ padding: '1rem' }}>
@@ -558,15 +623,15 @@ export const AdminDashboardPage: React.FC = () => {
                         <span style={{ fontSize: '0.8rem', color: '#94a3b8' }}>Category: {req.category}</span>
                       </td>
                       <td style={{ padding: '1rem' }}>
-                        <div style={{ color: '#ffffff', fontWeight: 600 }}>{req.userFullName}</div>
-                        <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>{req.userEmail}</div>
+                        <div style={{ color: '#ffffff', fontWeight: 600 }}>{req.userFullName || 'Anonymous'}</div>
+                        <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>{req.userEmail || 'N/A'}</div>
                       </td>
                       <td style={{ padding: '1rem', color: '#10b981', fontWeight: 700, fontSize: '0.95rem' }}>
-                        ${req.targetAmount.toLocaleString()}
+                        ${Number(req.targetAmount || 0).toLocaleString()}
                       </td>
                       <td style={{ padding: '1rem' }}>
-                        <span className={`badge badge-${req.priority.toLowerCase()}`}>
-                          {req.priority}
+                        <span className={`badge badge-${(req.priority || 'MEDIUM').toLowerCase()}`}>
+                          {req.priority || 'MEDIUM'}
                         </span>
                       </td>
                       <td style={{ padding: '1rem' }}>
@@ -675,8 +740,8 @@ export const AdminDashboardPage: React.FC = () => {
                         )}
                       </td>
                       <td style={{ padding: '1rem' }}>
-                        <div style={{ color: '#ffffff', fontWeight: 600 }}>{reel.user.name}</div>
-                        <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>ID #{reel.user.id}</div>
+                        <div style={{ color: '#ffffff', fontWeight: 600 }}>{reel.user?.name || 'Creator'}</div>
+                        <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>ID #{reel.user?.id || 'N/A'}</div>
                       </td>
                       <td style={{ padding: '1rem' }}>
                         <span style={{
@@ -943,7 +1008,7 @@ export const AdminDashboardPage: React.FC = () => {
             <p style={{ fontSize: '0.88rem', color: '#94a3b8', margin: '0 0 1.5rem 0', lineHeight: 1.5 }}>
               Application: <strong style={{ color: '#ffffff' }}>{reviewModalRequest.title}</strong> by <strong style={{ color: '#ffffff' }}>{reviewModalRequest.userFullName}</strong>
               <br />
-              Requested Funding: <strong style={{ color: '#10b981' }}>${reviewModalRequest.targetAmount.toLocaleString()}</strong> ({reviewModalRequest.category})
+              Requested Funding: <strong style={{ color: '#10b981' }}>${Number(reviewModalRequest.targetAmount || 0).toLocaleString()}</strong> ({reviewModalRequest.category})
             </p>
 
             <form onSubmit={handleReviewSubmit}>
@@ -1062,6 +1127,14 @@ export const AdminDashboardPage: React.FC = () => {
         </div>
       )}
     </div>
+  );
+};
+
+export const AdminDashboardPage: React.FC = () => {
+  return (
+    <AdminErrorBoundary>
+      <AdminDashboardContent />
+    </AdminErrorBoundary>
   );
 };
 

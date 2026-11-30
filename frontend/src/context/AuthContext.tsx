@@ -93,7 +93,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const hasRole = (role: string) => {
     if (!user || !user.roles) return false;
-    return user.roles.includes(role);
+    const cleanRole = role.replace(/^ROLE_/, '');
+    return user.roles.some((r) => r === role || r === cleanRole || r === `ROLE_${cleanRole}`);
   };
 
   return (

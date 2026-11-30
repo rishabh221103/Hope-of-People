@@ -56,9 +56,10 @@ export const podcastService = {
     if (params?.sort) query.append('sort', params.sort);
 
     const qs = query.toString() ? `?${query.toString()}` : '';
-    return request<PodcastItem[]>(`/podcasts${qs}`, {
+    const res = await request<any>(`/podcasts${qs}`, {
       method: 'GET',
     });
+    return Array.isArray(res) ? res : (res?.content || []);
   },
 
   getPodcastById: async (id: number): Promise<PodcastItem> => {

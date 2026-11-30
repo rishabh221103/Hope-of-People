@@ -19,10 +19,10 @@ export interface ReviewRequestPayload {
 }
 
 export const adminService = {
-  getAllUsers: (page = 0, size = 50) =>
-    request<{ content: UserProfile[]; totalElements: number } | UserProfile[]>(
-      `/admin/users?page=${page}&size=${size}`
-    ),
+  getAllUsers: async (page = 0, size = 50): Promise<UserProfile[]> => {
+    const res = await request<any>(`/admin/users?page=${page}&size=${size}`);
+    return Array.isArray(res) ? res : (res?.content || []);
+  },
 
   updateUserStatus: (userId: number, status: 'ACTIVE' | 'SUSPENDED' | 'PENDING') =>
     request<UserProfile>(`/admin/users/${userId}/status`, {
@@ -30,9 +30,10 @@ export const adminService = {
       body: JSON.stringify({ status }),
     }),
 
-  getReviewQueue: (status?: string) => {
+  getReviewQueue: async (status?: string): Promise<AssistanceRequestItem[]> => {
     const query = status ? `?status=${status}` : '';
-    return request<AssistanceRequestItem[]>(`/admin/assistance${query}`);
+    const res = await request<any>(`/admin/assistance${query}`);
+    return Array.isArray(res) ? res : (res?.content || []);
   },
 
   reviewRequest: (requestId: number, payload: ReviewRequestPayload) =>
