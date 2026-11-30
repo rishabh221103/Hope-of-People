@@ -25,6 +25,7 @@ import {
   Search,
   Loader2,
   ArrowRight,
+  ExternalLink,
 } from 'lucide-react';
 import { NotificationDropdown } from './NotificationDropdown';
 import { connectionService } from '../services/connectionService';
@@ -170,6 +171,245 @@ export const Navbar: React.FC = () => {
 
   const isFeaturesActive = ['/podcasts', '/community', '/reels', '/business-hub', '/network', '/messages'].some(path => location.pathname.startsWith(path));
   const totalFeatureBadges = pendingConnections + unreadMessages;
+
+  // Dedicated Admin Navigation Bar
+  if (isAdmin) {
+    return (
+      <>
+        <nav
+          className="navbar"
+          style={{
+            backgroundColor: '#0f172a',
+            borderBottom: '1px solid #1e293b',
+            boxShadow: '0 4px 20px -2px rgba(0, 0, 0, 0.5)',
+          }}
+        >
+          <div className="navbar-container">
+            {/* Admin Brand */}
+            <Link
+              to="/admin"
+              className="navbar-brand"
+              style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', textDecoration: 'none' }}
+            >
+              <img
+                src="/hop-logo.jpg"
+                alt="HOP Admin"
+                style={{
+                  width: '38px',
+                  height: '38px',
+                  borderRadius: '10px',
+                  objectFit: 'cover',
+                  boxShadow: '0 2px 8px rgba(0,0,0,0.4)',
+                  border: '1px solid #334155',
+                }}
+              />
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                <span style={{ fontWeight: 800, fontSize: '1.25rem', color: '#ffffff', letterSpacing: '-0.02em' }}>
+                  HOP
+                </span>
+                <span
+                  style={{
+                    background: 'linear-gradient(135deg, #f43f5e 0%, #e11d48 100%)',
+                    color: '#ffffff',
+                    fontSize: '0.68rem',
+                    fontWeight: 800,
+                    padding: '0.2rem 0.55rem',
+                    borderRadius: '6px',
+                    letterSpacing: '0.06em',
+                    textTransform: 'uppercase',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '4px',
+                  }}
+                >
+                  <Shield size={11} />
+                  Admin Console
+                </span>
+              </div>
+            </Link>
+
+            {/* Desktop Navigation Links (Admin Exclusive) */}
+            <div className="navbar-desktop-links" style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+              <Link
+                to="/admin"
+                className={`nav-link ${isActive('/admin') ? 'active' : ''}`}
+                style={{
+                  color: isActive('/admin') ? '#f43f5e' : '#cbd5e1',
+                  fontWeight: 700,
+                  fontSize: '0.9rem',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  backgroundColor: isActive('/admin') ? 'rgba(244, 63, 94, 0.12)' : 'transparent',
+                  padding: '0.45rem 0.85rem',
+                  borderRadius: '8px',
+                  textDecoration: 'none',
+                }}
+              >
+                <Shield size={16} />
+                <span>Admin Dashboard</span>
+              </Link>
+
+              <Link
+                to="/"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  color: '#94a3b8',
+                  fontWeight: 600,
+                  fontSize: '0.82rem',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  padding: '0.45rem 0.75rem',
+                  borderRadius: '8px',
+                  textDecoration: 'none',
+                  transition: 'color 0.15s ease',
+                }}
+                onMouseEnter={(e) => (e.currentTarget.style.color = '#ffffff')}
+                onMouseLeave={(e) => (e.currentTarget.style.color = '#94a3b8')}
+                title="Preview public website in a new tab"
+              >
+                <span>View Public Site</span>
+                <ExternalLink size={13} />
+              </Link>
+            </div>
+
+            {/* Right Cluster: Admin Account + Logout */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.5rem',
+                  padding: '0.35rem 0.8rem',
+                  backgroundColor: '#1e293b',
+                  borderRadius: '9999px',
+                  border: '1px solid #334155',
+                  color: '#e2e8f0',
+                  fontSize: '0.82rem',
+                  fontWeight: 600,
+                }}
+              >
+                <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#10b981' }} />
+                <span>{user?.email || 'admin'}</span>
+              </div>
+
+              <button
+                onClick={handleLogout}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.4rem',
+                  backgroundColor: 'rgba(239, 68, 68, 0.15)',
+                  color: '#f87171',
+                  border: '1px solid rgba(239, 68, 68, 0.35)',
+                  padding: '0.4rem 0.9rem',
+                  borderRadius: '8px',
+                  fontSize: '0.82rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  transition: 'all 0.15s ease',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.backgroundColor = 'rgba(239, 68, 68, 0.25)';
+                  e.currentTarget.style.borderColor = '#ef4444';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = 'rgba(239, 68, 68, 0.15)';
+                  e.currentTarget.style.borderColor = 'rgba(239, 68, 68, 0.35)';
+                }}
+                title="Log Out of Admin Panel"
+              >
+                <LogOut size={15} />
+                <span>Logout</span>
+              </button>
+
+              {/* Mobile Toggle */}
+              <button
+                type="button"
+                className={`navbar-mobile-toggle ${mobileMenuOpen ? 'active' : ''}`}
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                aria-label="Toggle admin menu"
+                style={{ color: '#ffffff' }}
+              >
+                {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+              </button>
+            </div>
+          </div>
+        </nav>
+
+        {/* Mobile Admin Drawer */}
+        <div
+          className={`navbar-menu-drawer ${mobileMenuOpen ? 'open' : ''}`}
+          aria-hidden={!mobileMenuOpen}
+          style={{ backgroundColor: '#0f172a', borderLeft: '1px solid #1e293b' }}
+        >
+          <div className="navbar-drawer-links">
+            <div style={{ padding: '1rem 0.75rem 0.5rem' }}>
+              <div style={{ fontSize: '0.72rem', fontWeight: 800, textTransform: 'uppercase', color: '#f43f5e', letterSpacing: '0.06em' }}>
+                HOP Admin Portal
+              </div>
+              <div style={{ fontSize: '0.85rem', color: '#94a3b8', marginTop: '2px' }}>
+                {user?.email || 'admin'}
+              </div>
+            </div>
+
+            <Link
+              to="/admin"
+              className={`nav-link ${isActive('/admin') ? 'active' : ''}`}
+              onClick={() => setMobileMenuOpen(false)}
+              style={{ color: '#ffffff', display: 'flex', alignItems: 'center', gap: '0.6rem' }}
+            >
+              <Shield size={18} color="#f43f5e" />
+              <span>Admin Dashboard</span>
+            </Link>
+
+            <Link
+              to="/"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setMobileMenuOpen(false)}
+              style={{ color: '#94a3b8', display: 'flex', alignItems: 'center', gap: '0.6rem', padding: '0.75rem 1rem' }}
+            >
+              <ExternalLink size={16} />
+              <span>View Public Website</span>
+            </Link>
+          </div>
+
+          <div className="navbar-drawer-auth" style={{ borderTop: '1px solid #1e293b' }}>
+            <button
+              onClick={handleLogout}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '8px',
+                backgroundColor: 'rgba(239, 68, 68, 0.15)',
+                color: '#f87171',
+                border: '1px solid rgba(239, 68, 68, 0.35)',
+                fontWeight: 700,
+                padding: '0.85rem',
+                borderRadius: '10px',
+                cursor: 'pointer',
+                width: '100%',
+              }}
+            >
+              <LogOut size={18} />
+              <span>Log Out</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Dim Backdrop */}
+        <div
+          className={`navbar-mobile-backdrop ${mobileMenuOpen ? 'open' : ''}`}
+          onClick={() => setMobileMenuOpen(false)}
+          aria-hidden={!mobileMenuOpen}
+        />
+      </>
+    );
+  }
 
   return (
     <>
