@@ -17,7 +17,12 @@ import {
   Headphones,
   AlertCircle,
   HeartHandshake,
-  Trash2
+  Trash2,
+  Paperclip,
+  FileText,
+  Image as ImageIcon,
+  Video,
+  Download
 } from 'lucide-react';
 
 interface ErrorBoundaryProps {
@@ -95,6 +100,14 @@ const AdminDashboardContent: React.FC = () => {
   const [reviewAction, setReviewAction] = useState<'APPROVE' | 'REJECT'>('APPROVE');
   const [reviewRemarks, setReviewRemarks] = useState('');
   const [actionMessage, setActionMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
+
+  const formatFileSize = (bytes?: number) => {
+    if (!bytes || bytes <= 0) return '0 B';
+    const k = 1024;
+    const sizes = ['B', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+  };
 
   useEffect(() => {
     loadAllAdminData();
@@ -607,6 +620,7 @@ const AdminDashboardContent: React.FC = () => {
                     <th style={{ padding: '1rem' }}>Application Title & Category</th>
                     <th style={{ padding: '1rem' }}>Beneficiary Applicant</th>
                     <th style={{ padding: '1rem' }}>Funding Target</th>
+                    <th style={{ padding: '1rem' }}>Verification Proof</th>
                     <th style={{ padding: '1rem' }}>Priority</th>
                     <th style={{ padding: '1rem' }}>Status</th>
                     <th style={{ padding: '1rem' }}>Approval Action</th>
@@ -626,6 +640,29 @@ const AdminDashboardContent: React.FC = () => {
                       </td>
                       <td style={{ padding: '1rem', color: '#059669', fontWeight: 700, fontSize: '0.95rem' }}>
                         ${Number(req.targetAmount || 0).toLocaleString()}
+                      </td>
+                      <td style={{ padding: '1rem' }}>
+                        {req.documents && req.documents.length > 0 ? (
+                          <span style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '0.35rem',
+                            backgroundColor: '#eff6ff',
+                            color: '#1d4ed8',
+                            border: '1px solid #bfdbfe',
+                            padding: '0.25rem 0.55rem',
+                            borderRadius: '6px',
+                            fontSize: '0.75rem',
+                            fontWeight: 700,
+                          }}>
+                            <Paperclip size={13} />
+                            {req.documents.length} {req.documents.length === 1 ? 'file' : 'files'}
+                          </span>
+                        ) : (
+                          <span style={{ color: '#94a3b8', fontSize: '0.75rem', fontStyle: 'italic' }}>
+                            None attached
+                          </span>
+                        )}
                       </td>
                       <td style={{ padding: '1rem' }}>
                         <span className={`badge badge-${(req.priority || 'MEDIUM').toLowerCase()}`}>

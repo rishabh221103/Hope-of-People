@@ -5,6 +5,9 @@ import com.hop.admin.dto.ReviewAssistanceRequest;
 import com.hop.admin.dto.UserStatusUpdateRequest;
 import com.hop.assistance.dto.AssistanceResponse;
 import com.hop.assistance.entity.AssistanceRequest;
+import com.hop.assistance.dto.DocumentResponse;
+import com.hop.assistance.entity.AssistanceDocument;
+import com.hop.assistance.repository.AssistanceDocumentRepository;
 import com.hop.assistance.repository.AssistanceRequestRepository;
 import com.hop.common.enums.RequestStatus;
 import com.hop.common.exception.ResourceNotFoundException;
@@ -33,6 +36,7 @@ public class AdminService {
 
     private final UserRepository userRepository;
     private final AssistanceRequestRepository assistanceRequestRepository;
+    private final AssistanceDocumentRepository documentRepository;
     private final NotificationService notificationService;
 
     @Transactional(readOnly = true)
@@ -150,6 +154,18 @@ public class AdminService {
         String userEmail = (user != null) ? user.getEmail() : null;
         Long userId = (user != null) ? user.getId() : null;
 
+        List<DocumentResponse> documents = documentRepository.findByRequestId(entity.getId()).stream()
+                .map(doc -> DocumentResponse.builder()
+                        .id(doc.getId())
+                        .requestId(entity.getId())
+                        .fileName(doc.getFileName())
+                        .fileUrl("/api/v1/documents/download/" + doc.getId())
+                        .fileType(doc.getFileType())
+                        .fileSizeBytes(doc.getFileSizeBytes())
+                        .uploadedAt(doc.getUploadedAt())
+                        .build())
+                .collect(Collectors.toList());
+
         return AssistanceResponse.builder()
                 .id(entity.getId())
                 .userId(userId)
@@ -164,6 +180,7 @@ public class AdminService {
                 .priority(entity.getPriority())
                 .createdAt(entity.getCreatedAt())
                 .updatedAt(entity.getUpdatedAt())
+                .documents(documents)
                 .build();
     }
 }

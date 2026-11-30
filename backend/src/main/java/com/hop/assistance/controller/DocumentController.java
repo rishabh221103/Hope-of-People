@@ -50,7 +50,9 @@ public class DocumentController {
         DocumentService.ResourceAndMetadata result = documentService.downloadDocument(documentId, email);
 
         String disposition = (result.contentType() != null && 
-                (result.contentType().startsWith("image/") || result.contentType().startsWith("video/")))
+                (result.contentType().startsWith("image/") 
+                 || result.contentType().startsWith("video/")
+                 || result.contentType().contains("pdf")))
                 ? "inline"
                 : "attachment";
 
