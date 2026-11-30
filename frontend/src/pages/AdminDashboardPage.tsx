@@ -16,7 +16,6 @@ import {
   ExternalLink,
   Headphones,
   AlertCircle,
-  Sparkles,
   HeartHandshake,
   Trash2
 } from 'lucide-react';
@@ -255,8 +254,10 @@ const AdminDashboardContent: React.FC = () => {
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.4rem' }}>
             <span style={{
-              background: 'linear-gradient(135deg, #f43f5e 0%, #e11d48 100%)',
-              color: '#ffffff',
+              backgroundColor: '#ffffff',
+              color: '#0f172a',
+              border: '1px solid #cbd5e1',
+              boxShadow: '0 1px 2px rgba(15, 23, 42, 0.05)',
               fontSize: '0.72rem',
               fontWeight: 800,
               padding: '0.2rem 0.6rem',
@@ -572,25 +573,6 @@ const AdminDashboardContent: React.FC = () => {
             {users.length}
           </span>
         </button>
-      </div>
-
-      {/* Workflow Explanation Pill */}
-      <div style={{
-        backgroundColor: '#eff6ff',
-        border: '1px solid #bfdbfe',
-        borderRadius: '12px',
-        padding: '0.85rem 1.25rem',
-        marginBottom: '1.75rem',
-        fontSize: '0.85rem',
-        color: '#1e40af',
-        display: 'flex',
-        alignItems: 'center',
-        gap: '0.75rem',
-      }}>
-        <Sparkles size={16} color="#2563eb" style={{ flexShrink: 0 }} />
-        <span>
-          <strong>Admin Approval Workflow:</strong> When you approve a pending assistance request, its status changes to <code>APPROVED</code> and it automatically goes live on the public <strong>Initiatives</strong> catalog so donors can fund the beneficiary.
-        </span>
       </div>
 
       {/* 1. Donation Requests Queue Tab (Light Theme) */}

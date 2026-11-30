@@ -210,8 +210,9 @@ export const Navbar: React.FC = () => {
                 </span>
                 <span
                   style={{
-                    background: 'linear-gradient(135deg, #f43f5e 0%, #e11d48 100%)',
-                    color: '#ffffff',
+                    backgroundColor: '#dcfce7',
+                    color: '#15803d',
+                    border: '1px solid #86efac',
                     fontSize: '0.68rem',
                     fontWeight: 800,
                     padding: '0.2rem 0.55rem',
@@ -223,7 +224,7 @@ export const Navbar: React.FC = () => {
                     gap: '4px',
                   }}
                 >
-                  <Shield size={11} />
+                  <Shield size={11} color="#15803d" />
                   Admin Console
                 </span>
               </div>
