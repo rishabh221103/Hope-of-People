@@ -848,6 +848,8 @@ public class ReelService {
         if ("bunny".equalsIgnoreCase(reel.getStorageProvider())) {
             // Bunny HLS playback directly via CDN URL (no local stream token needed)
             playbackUrl = provider.getPlaybackUrl(reel);
+        } else if ("url".equalsIgnoreCase(reel.getStorageProvider())) {
+            playbackUrl = reel.getVideoUrl();
         } else {
             // Local storage uses signed stream token
             String streamToken = streamTokenService.generateStreamToken(reel.getId(), currentUserId);

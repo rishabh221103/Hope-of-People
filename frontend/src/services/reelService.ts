@@ -265,8 +265,9 @@ export const reelService = {
   },
 
   // Admin moderation
-  getAdminQueue: async (status: string = 'PENDING_REVIEW'): Promise<ReelFeedItem[]> => {
-    const res = await request<any>(`/admin/reels?status=${status}`, {
+  getAdminQueue: async (status?: string): Promise<ReelFeedItem[]> => {
+    const url = status ? `/admin/reels?status=${status}` : '/admin/reels';
+    const res = await request<any>(url, {
       method: 'GET',
     });
     return Array.isArray(res) ? res : (res?.content || []);
