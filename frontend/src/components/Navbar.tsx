@@ -172,16 +172,17 @@ export const Navbar: React.FC = () => {
   const isFeaturesActive = ['/podcasts', '/community', '/reels', '/business-hub', '/network', '/messages'].some(path => location.pathname.startsWith(path));
   const totalFeatureBadges = pendingConnections + unreadMessages;
 
-  // Dedicated Admin Navigation Bar
+  // Dedicated Admin Navigation Bar (Light Theme)
   if (isAdmin) {
     return (
       <>
         <nav
           className="navbar"
           style={{
-            backgroundColor: '#0f172a',
-            borderBottom: '1px solid #1e293b',
-            boxShadow: '0 4px 20px -2px rgba(0, 0, 0, 0.5)',
+            backgroundColor: 'rgba(255, 255, 255, 0.98)',
+            backdropFilter: 'blur(8px)',
+            borderBottom: '1px solid #e2e8f0',
+            boxShadow: '0 2px 8px -2px rgba(15, 23, 42, 0.06)',
           }}
         >
           <div className="navbar-container">
@@ -199,12 +200,12 @@ export const Navbar: React.FC = () => {
                   height: '38px',
                   borderRadius: '10px',
                   objectFit: 'cover',
-                  boxShadow: '0 2px 8px rgba(0,0,0,0.4)',
-                  border: '1px solid #334155',
+                  boxShadow: '0 2px 6px rgba(0,0,0,0.1)',
+                  border: '1px solid #e2e8f0',
                 }}
               />
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                <span style={{ fontWeight: 800, fontSize: '1.25rem', color: '#ffffff', letterSpacing: '-0.02em' }}>
+                <span style={{ fontWeight: 800, fontSize: '1.25rem', color: '#1e3a8a', letterSpacing: '-0.02em' }}>
                   HOP
                 </span>
                 <span
@@ -234,16 +235,17 @@ export const Navbar: React.FC = () => {
                 to="/admin"
                 className={`nav-link ${isActive('/admin') ? 'active' : ''}`}
                 style={{
-                  color: isActive('/admin') ? '#f43f5e' : '#cbd5e1',
+                  color: isActive('/admin') ? '#e11d48' : '#475569',
                   fontWeight: 700,
                   fontSize: '0.9rem',
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '6px',
-                  backgroundColor: isActive('/admin') ? 'rgba(244, 63, 94, 0.12)' : 'transparent',
+                  backgroundColor: isActive('/admin') ? 'rgba(244, 63, 94, 0.08)' : 'transparent',
                   padding: '0.45rem 0.85rem',
                   borderRadius: '8px',
                   textDecoration: 'none',
+                  transition: 'all 0.15s ease',
                 }}
               >
                 <Shield size={16} />
@@ -255,7 +257,7 @@ export const Navbar: React.FC = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{
-                  color: '#94a3b8',
+                  color: '#64748b',
                   fontWeight: 600,
                   fontSize: '0.82rem',
                   display: 'inline-flex',
@@ -266,8 +268,8 @@ export const Navbar: React.FC = () => {
                   textDecoration: 'none',
                   transition: 'color 0.15s ease',
                 }}
-                onMouseEnter={(e) => (e.currentTarget.style.color = '#ffffff')}
-                onMouseLeave={(e) => (e.currentTarget.style.color = '#94a3b8')}
+                onMouseEnter={(e) => (e.currentTarget.style.color = '#0f172a')}
+                onMouseLeave={(e) => (e.currentTarget.style.color = '#64748b')}
                 title="Preview public website in a new tab"
               >
                 <span>View Public Site</span>
@@ -283,10 +285,10 @@ export const Navbar: React.FC = () => {
                   alignItems: 'center',
                   gap: '0.5rem',
                   padding: '0.35rem 0.8rem',
-                  backgroundColor: '#1e293b',
+                  backgroundColor: '#f1f5f9',
                   borderRadius: '9999px',
-                  border: '1px solid #334155',
-                  color: '#e2e8f0',
+                  border: '1px solid #e2e8f0',
+                  color: '#334155',
                   fontSize: '0.82rem',
                   fontWeight: 600,
                 }}
@@ -301,9 +303,9 @@ export const Navbar: React.FC = () => {
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '0.4rem',
-                  backgroundColor: 'rgba(239, 68, 68, 0.15)',
-                  color: '#f87171',
-                  border: '1px solid rgba(239, 68, 68, 0.35)',
+                  backgroundColor: '#fef2f2',
+                  color: '#dc2626',
+                  border: '1px solid #fecaca',
                   padding: '0.4rem 0.9rem',
                   borderRadius: '8px',
                   fontSize: '0.82rem',
@@ -312,12 +314,12 @@ export const Navbar: React.FC = () => {
                   transition: 'all 0.15s ease',
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor = 'rgba(239, 68, 68, 0.25)';
-                  e.currentTarget.style.borderColor = '#ef4444';
+                  e.currentTarget.style.backgroundColor = '#fee2e2';
+                  e.currentTarget.style.borderColor = '#f87171';
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.backgroundColor = 'rgba(239, 68, 68, 0.15)';
-                  e.currentTarget.style.borderColor = 'rgba(239, 68, 68, 0.35)';
+                  e.currentTarget.style.backgroundColor = '#fef2f2';
+                  e.currentTarget.style.borderColor = '#fecaca';
                 }}
                 title="Log Out of Admin Panel"
               >
@@ -331,7 +333,7 @@ export const Navbar: React.FC = () => {
                 className={`navbar-mobile-toggle ${mobileMenuOpen ? 'active' : ''}`}
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                 aria-label="Toggle admin menu"
-                style={{ color: '#ffffff' }}
+                style={{ color: '#0f172a' }}
               >
                 {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
               </button>
@@ -343,14 +345,14 @@ export const Navbar: React.FC = () => {
         <div
           className={`navbar-menu-drawer ${mobileMenuOpen ? 'open' : ''}`}
           aria-hidden={!mobileMenuOpen}
-          style={{ backgroundColor: '#0f172a', borderLeft: '1px solid #1e293b' }}
+          style={{ backgroundColor: '#ffffff', borderLeft: '1px solid #e2e8f0' }}
         >
           <div className="navbar-drawer-links">
             <div style={{ padding: '1rem 0.75rem 0.5rem' }}>
-              <div style={{ fontSize: '0.72rem', fontWeight: 800, textTransform: 'uppercase', color: '#f43f5e', letterSpacing: '0.06em' }}>
+              <div style={{ fontSize: '0.72rem', fontWeight: 800, textTransform: 'uppercase', color: '#e11d48', letterSpacing: '0.06em' }}>
                 HOP Admin Portal
               </div>
-              <div style={{ fontSize: '0.85rem', color: '#94a3b8', marginTop: '2px' }}>
+              <div style={{ fontSize: '0.85rem', color: '#475569', marginTop: '2px', fontWeight: 600 }}>
                 {user?.email || 'admin'}
               </div>
             </div>
@@ -359,9 +361,9 @@ export const Navbar: React.FC = () => {
               to="/admin"
               className={`nav-link ${isActive('/admin') ? 'active' : ''}`}
               onClick={() => setMobileMenuOpen(false)}
-              style={{ color: '#ffffff', display: 'flex', alignItems: 'center', gap: '0.6rem' }}
+              style={{ color: '#0f172a', display: 'flex', alignItems: 'center', gap: '0.6rem' }}
             >
-              <Shield size={18} color="#f43f5e" />
+              <Shield size={18} color="#e11d48" />
               <span>Admin Dashboard</span>
             </Link>
 
@@ -370,14 +372,14 @@ export const Navbar: React.FC = () => {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => setMobileMenuOpen(false)}
-              style={{ color: '#94a3b8', display: 'flex', alignItems: 'center', gap: '0.6rem', padding: '0.75rem 1rem' }}
+              style={{ color: '#64748b', display: 'flex', alignItems: 'center', gap: '0.6rem', padding: '0.75rem 1rem' }}
             >
               <ExternalLink size={16} />
               <span>View Public Website</span>
             </Link>
           </div>
 
-          <div className="navbar-drawer-auth" style={{ borderTop: '1px solid #1e293b' }}>
+          <div className="navbar-drawer-auth" style={{ borderTop: '1px solid #f1f5f9' }}>
             <button
               onClick={handleLogout}
               style={{
@@ -385,9 +387,9 @@ export const Navbar: React.FC = () => {
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: '8px',
-                backgroundColor: 'rgba(239, 68, 68, 0.15)',
-                color: '#f87171',
-                border: '1px solid rgba(239, 68, 68, 0.35)',
+                backgroundColor: '#fef2f2',
+                color: '#dc2626',
+                border: '1px solid #fecaca',
                 fontWeight: 700,
                 padding: '0.85rem',
                 borderRadius: '10px',

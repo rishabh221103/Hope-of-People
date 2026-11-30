@@ -46,15 +46,15 @@ class AdminErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBounda
   render() {
     if (this.state.hasError) {
       return (
-        <div style={{ maxWidth: '900px', margin: '4rem auto', padding: '2rem', backgroundColor: '#0f172a', border: '1px solid #ef4444', borderRadius: '16px', color: '#f8fafc' }}>
+        <div style={{ maxWidth: '900px', margin: '4rem auto', padding: '2rem', backgroundColor: '#ffffff', border: '1px solid #fecaca', borderRadius: '16px', color: '#0f172a', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.05)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1rem' }}>
-            <AlertCircle size={28} color="#ef4444" />
-            <h2 style={{ color: '#ef4444', margin: 0, fontSize: '1.5rem', fontWeight: 800 }}>Admin Panel Display Alert</h2>
+            <AlertCircle size={28} color="#dc2626" />
+            <h2 style={{ color: '#dc2626', margin: 0, fontSize: '1.5rem', fontWeight: 800 }}>Admin Panel Alert</h2>
           </div>
-          <p style={{ color: '#94a3b8', lineHeight: 1.5 }}>
+          <p style={{ color: '#475569', lineHeight: 1.5 }}>
             A client-side display error occurred while rendering the administrative dashboard:
           </p>
-          <pre style={{ backgroundColor: '#1e293b', padding: '1rem', borderRadius: '8px', color: '#f87171', overflowX: 'auto', fontSize: '0.85rem' }}>
+          <pre style={{ backgroundColor: '#fef2f2', padding: '1rem', borderRadius: '8px', color: '#b91c1c', border: '1px solid #fee2e2', overflowX: 'auto', fontSize: '0.85rem' }}>
             {this.state.error?.message || 'Unknown render error'}
           </pre>
           <button 
@@ -65,7 +65,7 @@ class AdminErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBounda
             style={{ 
               marginTop: '1.25rem', 
               padding: '0.65rem 1.25rem', 
-              backgroundColor: '#3b82f6', 
+              backgroundColor: '#2563eb', 
               color: '#ffffff', 
               border: 'none', 
               borderRadius: '8px', 
@@ -238,14 +238,14 @@ const AdminDashboardContent: React.FC = () => {
 
   return (
     <div style={{ maxWidth: '1280px', margin: '0 auto', padding: '1.5rem 1rem' }}>
-      {/* Dedicated Admin Header */}
+      {/* Dedicated Admin Header (Light Theme) */}
       <div style={{
-        background: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%)',
-        border: '1px solid #334155',
+        background: 'linear-gradient(135deg, #ffffff 0%, #f8fafc 100%)',
+        border: '1px solid #e2e8f0',
         borderRadius: '20px',
         padding: '2rem',
         marginBottom: '2rem',
-        boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.4)',
+        boxShadow: '0 4px 12px -2px rgba(15, 23, 42, 0.05)',
         display: 'flex',
         flexWrap: 'wrap',
         justifyContent: 'space-between',
@@ -255,7 +255,7 @@ const AdminDashboardContent: React.FC = () => {
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.4rem' }}>
             <span style={{
-              background: 'linear-gradient(135deg, #ec4899 0%, #f43f5e 100%)',
+              background: 'linear-gradient(135deg, #f43f5e 0%, #e11d48 100%)',
               color: '#ffffff',
               fontSize: '0.72rem',
               fontWeight: 800,
@@ -267,9 +267,9 @@ const AdminDashboardContent: React.FC = () => {
               Master Control
             </span>
             <span style={{
-              backgroundColor: connectionError ? 'rgba(239, 68, 68, 0.2)' : 'rgba(16, 185, 129, 0.2)',
-              color: connectionError ? '#f87171' : '#34d399',
-              border: `1px solid ${connectionError ? '#ef4444' : '#10b981'}`,
+              backgroundColor: connectionError ? '#fef2f2' : '#f0fdf4',
+              color: connectionError ? '#dc2626' : '#15803d',
+              border: `1px solid ${connectionError ? '#fecaca' : '#bbf7d0'}`,
               fontSize: '0.72rem',
               fontWeight: 700,
               padding: '0.2rem 0.6rem',
@@ -278,15 +278,15 @@ const AdminDashboardContent: React.FC = () => {
               alignItems: 'center',
               gap: '4px',
             }}>
-              <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: connectionError ? '#ef4444' : '#10b981' }} />
+              <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: connectionError ? '#dc2626' : '#16a34a' }} />
               {connectionError ? 'Backend Offline' : 'System Operational'}
             </span>
           </div>
-          <h1 style={{ fontSize: '2rem', fontWeight: 800, color: '#ffffff', margin: 0, display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <Shield size={32} color="#f43f5e" />
+          <h1 style={{ fontSize: '2rem', fontWeight: 800, color: '#0f172a', margin: 0, display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+            <Shield size={32} color="#e11d48" />
             HOP Administrative Portal
           </h1>
-          <p style={{ color: '#94a3b8', fontSize: '0.9rem', marginTop: '0.5rem', maxWidth: '650px', lineHeight: 1.5 }}>
+          <p style={{ color: '#475569', fontSize: '0.9rem', marginTop: '0.5rem', maxWidth: '650px', lineHeight: 1.5 }}>
             Moderate community content, verify beneficiary assistance applications, review impact reels, and approve initiatives so donors can contribute funds.
           </p>
         </div>
@@ -294,19 +294,22 @@ const AdminDashboardContent: React.FC = () => {
         <button 
           onClick={loadAllAdminData} 
           style={{
-            backgroundColor: '#1e293b',
-            border: '1px solid #475569',
-            color: '#f8fafc',
+            backgroundColor: '#ffffff',
+            border: '1px solid #cbd5e1',
+            color: '#0f172a',
             padding: '0.65rem 1.25rem',
             borderRadius: '12px',
             fontSize: '0.85rem',
-            fontWeight: 600,
+            fontWeight: 700,
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
             gap: '0.5rem',
-            boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.2)',
+            boxShadow: '0 1px 3px rgba(0, 0, 0, 0.05)',
+            transition: 'all 0.15s ease',
           }}
+          onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#f1f5f9')}
+          onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#ffffff')}
         >
           <RefreshCw size={16} className={isLoading ? 'animate-spin' : ''} />
           <span>Refresh All Queues</span>
@@ -315,11 +318,11 @@ const AdminDashboardContent: React.FC = () => {
 
       {connectionError && (
         <div style={{
-          backgroundColor: 'rgba(239, 68, 68, 0.15)',
-          border: '1px solid rgba(239, 68, 68, 0.4)',
+          backgroundColor: '#fef2f2',
+          border: '1px solid #fecaca',
           borderRadius: '14px',
           padding: '1rem 1.25rem',
-          color: '#f87171',
+          color: '#b91c1c',
           marginBottom: '1.5rem',
           display: 'flex',
           alignItems: 'center',
@@ -328,18 +331,18 @@ const AdminDashboardContent: React.FC = () => {
           <AlertCircle size={22} style={{ flexShrink: 0 }} />
           <div>
             <strong style={{ display: 'block', fontSize: '0.9rem' }}>Backend Disconnected</strong>
-            <span style={{ fontSize: '0.82rem', color: '#fca5a5' }}>{connectionError}</span>
+            <span style={{ fontSize: '0.82rem', color: '#dc2626' }}>{connectionError}</span>
           </div>
         </div>
       )}
 
       {actionMessage && (
         <div style={{
-          backgroundColor: actionMessage.type === 'success' ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.15)',
-          border: `1px solid ${actionMessage.type === 'success' ? 'rgba(16, 185, 129, 0.4)' : 'rgba(239, 68, 68, 0.4)'}`,
+          backgroundColor: actionMessage.type === 'success' ? '#f0fdf4' : '#fef2f2',
+          border: `1px solid ${actionMessage.type === 'success' ? '#bbf7d0' : '#fecaca'}`,
           borderRadius: '12px',
           padding: '0.85rem 1.25rem',
-          color: actionMessage.type === 'success' ? '#34d399' : '#f87171',
+          color: actionMessage.type === 'success' ? '#15803d' : '#b91c1c',
           marginBottom: '1.5rem',
           display: 'flex',
           alignItems: 'center',
@@ -350,7 +353,7 @@ const AdminDashboardContent: React.FC = () => {
         </div>
       )}
 
-      {/* KPI Overview Cards */}
+      {/* KPI Overview Cards (Light Theme) */}
       <div style={{
         display: 'grid',
         gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
@@ -358,16 +361,17 @@ const AdminDashboardContent: React.FC = () => {
         marginBottom: '2rem',
       }}>
         <div style={{
-          backgroundColor: '#0f172a',
-          border: '1px solid #1e293b',
+          backgroundColor: '#ffffff',
+          border: '1px solid #e2e8f0',
           borderRadius: '16px',
           padding: '1.25rem',
+          boxShadow: '0 2px 4px rgba(15, 23, 42, 0.03)',
         }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: '#94a3b8', fontSize: '0.8rem', fontWeight: 700, textTransform: 'uppercase' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: '#64748b', fontSize: '0.8rem', fontWeight: 700, textTransform: 'uppercase' }}>
             <span>Aid Requests to Review</span>
-            <HeartHandshake size={20} color="#f59e0b" />
+            <HeartHandshake size={20} color="#d97706" />
           </div>
-          <div style={{ fontSize: '2rem', fontWeight: 800, color: '#f59e0b', margin: '0.4rem 0' }}>
+          <div style={{ fontSize: '2rem', fontWeight: 800, color: '#d97706', margin: '0.4rem 0' }}>
             {queue.length}
           </div>
           <div style={{ fontSize: '0.78rem', color: '#64748b' }}>
@@ -376,16 +380,17 @@ const AdminDashboardContent: React.FC = () => {
         </div>
 
         <div style={{
-          backgroundColor: '#0f172a',
-          border: '1px solid #1e293b',
+          backgroundColor: '#ffffff',
+          border: '1px solid #e2e8f0',
           borderRadius: '16px',
           padding: '1.25rem',
+          boxShadow: '0 2px 4px rgba(15, 23, 42, 0.03)',
         }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: '#94a3b8', fontSize: '0.8rem', fontWeight: 700, textTransform: 'uppercase' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: '#64748b', fontSize: '0.8rem', fontWeight: 700, textTransform: 'uppercase' }}>
             <span>Pending Video Reels</span>
-            <Film size={20} color="#f43f5e" />
+            <Film size={20} color="#e11d48" />
           </div>
-          <div style={{ fontSize: '2rem', fontWeight: 800, color: '#f43f5e', margin: '0.4rem 0' }}>
+          <div style={{ fontSize: '2rem', fontWeight: 800, color: '#e11d48', margin: '0.4rem 0' }}>
             {pendingReels.length}
           </div>
           <div style={{ fontSize: '0.78rem', color: '#64748b' }}>
@@ -394,16 +399,17 @@ const AdminDashboardContent: React.FC = () => {
         </div>
 
         <div style={{
-          backgroundColor: '#0f172a',
-          border: '1px solid #1e293b',
+          backgroundColor: '#ffffff',
+          border: '1px solid #e2e8f0',
           borderRadius: '16px',
           padding: '1.25rem',
+          boxShadow: '0 2px 4px rgba(15, 23, 42, 0.03)',
         }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: '#94a3b8', fontSize: '0.8rem', fontWeight: 700, textTransform: 'uppercase' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: '#64748b', fontSize: '0.8rem', fontWeight: 700, textTransform: 'uppercase' }}>
             <span>Published Podcasts</span>
-            <Headphones size={20} color="#8b5cf6" />
+            <Headphones size={20} color="#7c3aed" />
           </div>
-          <div style={{ fontSize: '2rem', fontWeight: 800, color: '#8b5cf6', margin: '0.4rem 0' }}>
+          <div style={{ fontSize: '2rem', fontWeight: 800, color: '#7c3aed', margin: '0.4rem 0' }}>
             {podcasts.length}
           </div>
           <div style={{ fontSize: '0.78rem', color: '#64748b' }}>
@@ -412,16 +418,17 @@ const AdminDashboardContent: React.FC = () => {
         </div>
 
         <div style={{
-          backgroundColor: '#0f172a',
-          border: '1px solid #1e293b',
+          backgroundColor: '#ffffff',
+          border: '1px solid #e2e8f0',
           borderRadius: '16px',
           padding: '1.25rem',
+          boxShadow: '0 2px 4px rgba(15, 23, 42, 0.03)',
         }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: '#94a3b8', fontSize: '0.8rem', fontWeight: 700, textTransform: 'uppercase' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: '#64748b', fontSize: '0.8rem', fontWeight: 700, textTransform: 'uppercase' }}>
             <span>Funds Mobilized</span>
-            <DollarSign size={20} color="#10b981" />
+            <DollarSign size={20} color="#059669" />
           </div>
-          <div style={{ fontSize: '2rem', fontWeight: 800, color: '#10b981', margin: '0.4rem 0' }}>
+          <div style={{ fontSize: '2rem', fontWeight: 800, color: '#059669', margin: '0.4rem 0' }}>
             ${Number(metrics?.totalRaisedAmount || 0).toLocaleString()}
           </div>
           <div style={{ fontSize: '0.78rem', color: '#64748b' }}>
@@ -430,11 +437,11 @@ const AdminDashboardContent: React.FC = () => {
         </div>
       </div>
 
-      {/* Tab Navigation */}
+      {/* Tab Navigation (Light Theme) */}
       <div style={{
         display: 'flex',
         gap: '0.5rem',
-        borderBottom: '1px solid #334155',
+        borderBottom: '1px solid #e2e8f0',
         marginBottom: '1.75rem',
         overflowX: 'auto',
       }}>
@@ -443,9 +450,9 @@ const AdminDashboardContent: React.FC = () => {
           style={{
             padding: '0.75rem 1.25rem',
             border: 'none',
-            borderBottom: activeTab === 'QUEUE' ? '3px solid #f59e0b' : '3px solid transparent',
-            backgroundColor: activeTab === 'QUEUE' ? 'rgba(245, 158, 11, 0.1)' : 'transparent',
-            color: activeTab === 'QUEUE' ? '#f59e0b' : '#94a3b8',
+            borderBottom: activeTab === 'QUEUE' ? '3px solid #d97706' : '3px solid transparent',
+            backgroundColor: activeTab === 'QUEUE' ? 'rgba(217, 119, 6, 0.08)' : 'transparent',
+            color: activeTab === 'QUEUE' ? '#b45309' : '#64748b',
             fontWeight: 700,
             fontSize: '0.9rem',
             cursor: 'pointer',
@@ -453,16 +460,18 @@ const AdminDashboardContent: React.FC = () => {
             alignItems: 'center',
             gap: '0.5rem',
             borderRadius: '8px 8px 0 0',
+            transition: 'all 0.15s ease',
           }}
         >
           <HeartHandshake size={18} />
           <span>Donation Requests</span>
           <span style={{
-            backgroundColor: activeTab === 'QUEUE' ? '#f59e0b' : '#334155',
-            color: activeTab === 'QUEUE' ? '#0f172a' : '#cbd5e1',
+            backgroundColor: activeTab === 'QUEUE' ? '#d97706' : '#e2e8f0',
+            color: activeTab === 'QUEUE' ? '#ffffff' : '#475569',
             borderRadius: '10px',
             padding: '0.1rem 0.5rem',
             fontSize: '0.75rem',
+            fontWeight: 700,
           }}>
             {queue.length}
           </span>
@@ -473,9 +482,9 @@ const AdminDashboardContent: React.FC = () => {
           style={{
             padding: '0.75rem 1.25rem',
             border: 'none',
-            borderBottom: activeTab === 'REELS' ? '3px solid #f43f5e' : '3px solid transparent',
-            backgroundColor: activeTab === 'REELS' ? 'rgba(244, 63, 94, 0.1)' : 'transparent',
-            color: activeTab === 'REELS' ? '#f43f5e' : '#94a3b8',
+            borderBottom: activeTab === 'REELS' ? '3px solid #e11d48' : '3px solid transparent',
+            backgroundColor: activeTab === 'REELS' ? 'rgba(225, 29, 72, 0.08)' : 'transparent',
+            color: activeTab === 'REELS' ? '#be123c' : '#64748b',
             fontWeight: 700,
             fontSize: '0.9rem',
             cursor: 'pointer',
@@ -483,16 +492,18 @@ const AdminDashboardContent: React.FC = () => {
             alignItems: 'center',
             gap: '0.5rem',
             borderRadius: '8px 8px 0 0',
+            transition: 'all 0.15s ease',
           }}
         >
           <Film size={18} />
           <span>Reels Moderation</span>
           <span style={{
-            backgroundColor: activeTab === 'REELS' ? '#f43f5e' : '#334155',
-            color: activeTab === 'REELS' ? '#ffffff' : '#cbd5e1',
+            backgroundColor: activeTab === 'REELS' ? '#e11d48' : '#e2e8f0',
+            color: activeTab === 'REELS' ? '#ffffff' : '#475569',
             borderRadius: '10px',
             padding: '0.1rem 0.5rem',
             fontSize: '0.75rem',
+            fontWeight: 700,
           }}>
             {pendingReels.length}
           </span>
@@ -503,9 +514,9 @@ const AdminDashboardContent: React.FC = () => {
           style={{
             padding: '0.75rem 1.25rem',
             border: 'none',
-            borderBottom: activeTab === 'PODCASTS' ? '3px solid #8b5cf6' : '3px solid transparent',
-            backgroundColor: activeTab === 'PODCASTS' ? 'rgba(139, 92, 246, 0.1)' : 'transparent',
-            color: activeTab === 'PODCASTS' ? '#8b5cf6' : '#94a3b8',
+            borderBottom: activeTab === 'PODCASTS' ? '3px solid #7c3aed' : '3px solid transparent',
+            backgroundColor: activeTab === 'PODCASTS' ? 'rgba(124, 58, 237, 0.08)' : 'transparent',
+            color: activeTab === 'PODCASTS' ? '#6d28d9' : '#64748b',
             fontWeight: 700,
             fontSize: '0.9rem',
             cursor: 'pointer',
@@ -513,16 +524,18 @@ const AdminDashboardContent: React.FC = () => {
             alignItems: 'center',
             gap: '0.5rem',
             borderRadius: '8px 8px 0 0',
+            transition: 'all 0.15s ease',
           }}
         >
           <Headphones size={18} />
           <span>Podcasts Oversight</span>
           <span style={{
-            backgroundColor: activeTab === 'PODCASTS' ? '#8b5cf6' : '#334155',
-            color: activeTab === 'PODCASTS' ? '#ffffff' : '#cbd5e1',
+            backgroundColor: activeTab === 'PODCASTS' ? '#7c3aed' : '#e2e8f0',
+            color: activeTab === 'PODCASTS' ? '#ffffff' : '#475569',
             borderRadius: '10px',
             padding: '0.1rem 0.5rem',
             fontSize: '0.75rem',
+            fontWeight: 700,
           }}>
             {podcasts.length}
           </span>
@@ -533,9 +546,9 @@ const AdminDashboardContent: React.FC = () => {
           style={{
             padding: '0.75rem 1.25rem',
             border: 'none',
-            borderBottom: activeTab === 'USERS' ? '3px solid #38bdf8' : '3px solid transparent',
-            backgroundColor: activeTab === 'USERS' ? 'rgba(56, 189, 248, 0.1)' : 'transparent',
-            color: activeTab === 'USERS' ? '#38bdf8' : '#94a3b8',
+            borderBottom: activeTab === 'USERS' ? '3px solid #0284c7' : '3px solid transparent',
+            backgroundColor: activeTab === 'USERS' ? 'rgba(2, 132, 199, 0.08)' : 'transparent',
+            color: activeTab === 'USERS' ? '#0369a1' : '#64748b',
             fontWeight: 700,
             fontSize: '0.9rem',
             cursor: 'pointer',
@@ -543,16 +556,18 @@ const AdminDashboardContent: React.FC = () => {
             alignItems: 'center',
             gap: '0.5rem',
             borderRadius: '8px 8px 0 0',
+            transition: 'all 0.15s ease',
           }}
         >
           <Users size={18} />
           <span>User Accounts</span>
           <span style={{
-            backgroundColor: activeTab === 'USERS' ? '#38bdf8' : '#334155',
-            color: activeTab === 'USERS' ? '#0f172a' : '#cbd5e1',
+            backgroundColor: activeTab === 'USERS' ? '#0284c7' : '#e2e8f0',
+            color: activeTab === 'USERS' ? '#ffffff' : '#475569',
             borderRadius: '10px',
             padding: '0.1rem 0.5rem',
             fontSize: '0.75rem',
+            fontWeight: 700,
           }}>
             {users.length}
           </span>
@@ -561,50 +576,51 @@ const AdminDashboardContent: React.FC = () => {
 
       {/* Workflow Explanation Pill */}
       <div style={{
-        backgroundColor: '#0f172a',
-        border: '1px solid #1e293b',
+        backgroundColor: '#eff6ff',
+        border: '1px solid #bfdbfe',
         borderRadius: '12px',
         padding: '0.85rem 1.25rem',
         marginBottom: '1.75rem',
-        fontSize: '0.82rem',
-        color: '#cbd5e1',
+        fontSize: '0.85rem',
+        color: '#1e40af',
         display: 'flex',
         alignItems: 'center',
         gap: '0.75rem',
       }}>
-        <Sparkles size={16} color="#f59e0b" style={{ flexShrink: 0 }} />
+        <Sparkles size={16} color="#2563eb" style={{ flexShrink: 0 }} />
         <span>
           <strong>Admin Approval Workflow:</strong> When you approve a pending assistance request, its status changes to <code>APPROVED</code> and it automatically goes live on the public <strong>Initiatives</strong> catalog so donors can fund the beneficiary.
         </span>
       </div>
 
-      {/* 1. Donation Requests Queue Tab */}
+      {/* 1. Donation Requests Queue Tab (Light Theme) */}
       {activeTab === 'QUEUE' && (
         <div>
           {isLoading ? (
-            <div style={{ textAlign: 'center', padding: '4rem', color: '#94a3b8' }}>
-              <RefreshCw size={24} className="animate-spin" style={{ margin: '0 auto 0.75rem' }} />
+            <div style={{ textAlign: 'center', padding: '4rem', color: '#64748b' }}>
+              <RefreshCw size={24} className="animate-spin" style={{ margin: '0 auto 0.75rem', color: '#2563eb' }} />
               <div>Loading verification queue...</div>
             </div>
           ) : queue.length === 0 ? (
             <div style={{
-              backgroundColor: '#0f172a',
-              border: '1px dashed #334155',
+              backgroundColor: '#ffffff',
+              border: '1px dashed #cbd5e1',
               borderRadius: '16px',
               textAlign: 'center',
               padding: '4rem 2rem',
+              boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04)',
             }}>
-              <CheckCircle size={44} color="#10b981" style={{ margin: '0 auto 1rem' }} />
-              <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: '#f8fafc', margin: 0 }}>All Caught Up!</h3>
-              <p style={{ color: '#94a3b8', fontSize: '0.88rem', maxWidth: '480px', margin: '0.5rem auto 0' }}>
+              <CheckCircle size={44} color="#16a34a" style={{ margin: '0 auto 1rem' }} />
+              <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: '#0f172a', margin: 0 }}>All Caught Up!</h3>
+              <p style={{ color: '#64748b', fontSize: '0.88rem', maxWidth: '480px', margin: '0.5rem auto 0' }}>
                 There are no assistance requests pending approval. When beneficiaries submit aid requests, they will appear here for your review and authorization.
               </p>
             </div>
           ) : (
-            <div className="table-container" style={{ backgroundColor: '#0f172a', borderRadius: '16px', border: '1px solid #1e293b' }}>
+            <div className="table-container" style={{ backgroundColor: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0', boxShadow: '0 2px 4px rgba(15, 23, 42, 0.04)' }}>
               <table className="table" style={{ width: '100%' }}>
                 <thead>
-                  <tr style={{ borderBottom: '1px solid #1e293b', color: '#94a3b8', fontSize: '0.8rem', textAlign: 'left' }}>
+                  <tr style={{ borderBottom: '1px solid #e2e8f0', backgroundColor: '#f8fafc', color: '#475569', fontSize: '0.8rem', textAlign: 'left' }}>
                     <th style={{ padding: '1rem' }}>ID</th>
                     <th style={{ padding: '1rem' }}>Application Title & Category</th>
                     <th style={{ padding: '1rem' }}>Beneficiary Applicant</th>
@@ -616,17 +632,17 @@ const AdminDashboardContent: React.FC = () => {
                 </thead>
                 <tbody>
                   {(queue || []).map((req) => (
-                    <tr key={req.id} style={{ borderBottom: '1px solid #1e293b' }}>
-                      <td style={{ padding: '1rem', fontWeight: 700, color: '#f43f5e' }}>#{req.id}</td>
+                    <tr key={req.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                      <td style={{ padding: '1rem', fontWeight: 700, color: '#e11d48' }}>#{req.id}</td>
                       <td style={{ padding: '1rem' }}>
-                        <strong style={{ color: '#ffffff', display: 'block' }}>{req.title}</strong>
-                        <span style={{ fontSize: '0.8rem', color: '#94a3b8' }}>Category: {req.category}</span>
+                        <strong style={{ color: '#0f172a', display: 'block' }}>{req.title}</strong>
+                        <span style={{ fontSize: '0.8rem', color: '#64748b' }}>Category: {req.category}</span>
                       </td>
                       <td style={{ padding: '1rem' }}>
-                        <div style={{ color: '#ffffff', fontWeight: 600 }}>{req.userFullName || 'Anonymous'}</div>
-                        <div style={{ fontSize: '0.78rem', color: '#94a3b8' }}>{req.userEmail || 'N/A'}</div>
+                        <div style={{ color: '#0f172a', fontWeight: 600 }}>{req.userFullName || 'Anonymous'}</div>
+                        <div style={{ fontSize: '0.78rem', color: '#64748b' }}>{req.userEmail || 'N/A'}</div>
                       </td>
-                      <td style={{ padding: '1rem', color: '#10b981', fontWeight: 700, fontSize: '0.95rem' }}>
+                      <td style={{ padding: '1rem', color: '#059669', fontWeight: 700, fontSize: '0.95rem' }}>
                         ${Number(req.targetAmount || 0).toLocaleString()}
                       </td>
                       <td style={{ padding: '1rem' }}>
@@ -636,8 +652,8 @@ const AdminDashboardContent: React.FC = () => {
                       </td>
                       <td style={{ padding: '1rem' }}>
                         <span style={{
-                          backgroundColor: 'rgba(245, 158, 11, 0.15)',
-                          color: '#f59e0b',
+                          backgroundColor: '#fef3c7',
+                          color: '#b45309',
                           padding: '0.2rem 0.6rem',
                           borderRadius: '6px',
                           fontSize: '0.75rem',
@@ -661,6 +677,7 @@ const AdminDashboardContent: React.FC = () => {
                             fontSize: '0.8rem',
                             fontWeight: 700,
                             cursor: 'pointer',
+                            boxShadow: '0 2px 4px rgba(16, 185, 129, 0.25)',
                           }}
                         >
                           Review & Authorize
@@ -675,33 +692,34 @@ const AdminDashboardContent: React.FC = () => {
         </div>
       )}
 
-      {/* 2. Reels Moderation Tab */}
+      {/* 2. Reels Moderation Tab (Light Theme) */}
       {activeTab === 'REELS' && (
         <div>
           {isLoading ? (
-            <div style={{ textAlign: 'center', padding: '4rem', color: '#94a3b8' }}>
-              <RefreshCw size={24} className="animate-spin" style={{ margin: '0 auto 0.75rem' }} />
+            <div style={{ textAlign: 'center', padding: '4rem', color: '#64748b' }}>
+              <RefreshCw size={24} className="animate-spin" style={{ margin: '0 auto 0.75rem', color: '#e11d48' }} />
               <div>Loading pending reels...</div>
             </div>
           ) : pendingReels.length === 0 ? (
             <div style={{
-              backgroundColor: '#0f172a',
-              border: '1px dashed #334155',
+              backgroundColor: '#ffffff',
+              border: '1px dashed #cbd5e1',
               borderRadius: '16px',
               textAlign: 'center',
               padding: '4rem 2rem',
+              boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04)',
             }}>
-              <CheckCircle size={44} color="#f43f5e" style={{ margin: '0 auto 1rem' }} />
-              <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: '#f8fafc', margin: 0 }}>No Pending Reels</h3>
-              <p style={{ color: '#94a3b8', fontSize: '0.88rem', maxWidth: '480px', margin: '0.5rem auto 0' }}>
+              <CheckCircle size={44} color="#e11d48" style={{ margin: '0 auto 1rem' }} />
+              <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: '#0f172a', margin: 0 }}>No Pending Reels</h3>
+              <p style={{ color: '#64748b', fontSize: '0.88rem', maxWidth: '480px', margin: '0.5rem auto 0' }}>
                 All uploaded video reels have been moderated. New videos uploaded by creators will appear here for verification before entering the public feed.
               </p>
             </div>
           ) : (
-            <div className="table-container" style={{ backgroundColor: '#0f172a', borderRadius: '16px', border: '1px solid #1e293b' }}>
+            <div className="table-container" style={{ backgroundColor: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0', boxShadow: '0 2px 4px rgba(15, 23, 42, 0.04)' }}>
               <table className="table" style={{ width: '100%' }}>
                 <thead>
-                  <tr style={{ borderBottom: '1px solid #1e293b', color: '#94a3b8', fontSize: '0.8rem', textAlign: 'left' }}>
+                  <tr style={{ borderBottom: '1px solid #e2e8f0', backgroundColor: '#f8fafc', color: '#475569', fontSize: '0.8rem', textAlign: 'left' }}>
                     <th style={{ padding: '1rem' }}>ID</th>
                     <th style={{ padding: '1rem' }}>Video Preview</th>
                     <th style={{ padding: '1rem' }}>Caption & Location</th>
@@ -712,8 +730,8 @@ const AdminDashboardContent: React.FC = () => {
                 </thead>
                 <tbody>
                   {pendingReels.map((reel) => (
-                    <tr key={reel.id} style={{ borderBottom: '1px solid #1e293b' }}>
-                      <td style={{ padding: '1rem', fontWeight: 700, color: '#f43f5e' }}>#{reel.id}</td>
+                    <tr key={reel.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                      <td style={{ padding: '1rem', fontWeight: 700, color: '#e11d48' }}>#{reel.id}</td>
                       <td style={{ padding: '1rem', width: '140px' }}>
                         <video
                           src={reel.playbackUrl}
@@ -722,9 +740,9 @@ const AdminDashboardContent: React.FC = () => {
                         />
                       </td>
                       <td style={{ padding: '1rem' }}>
-                        <div style={{ fontWeight: 600, color: '#ffffff', fontSize: '0.9rem' }}>{reel.caption}</div>
+                        <div style={{ fontWeight: 600, color: '#0f172a', fontSize: '0.9rem' }}>{reel.caption}</div>
                         {reel.sourceLocation && (
-                          <div style={{ fontSize: '0.8rem', color: '#94a3b8', marginTop: '2px' }}>
+                          <div style={{ fontSize: '0.8rem', color: '#64748b', marginTop: '2px' }}>
                             Location: {reel.sourceLocation}
                           </div>
                         )}
@@ -733,20 +751,20 @@ const AdminDashboardContent: React.FC = () => {
                             href={reel.supplierLink}
                             target="_blank"
                             rel="noopener noreferrer"
-                            style={{ fontSize: '0.8rem', color: '#f43f5e', display: 'inline-flex', alignItems: 'center', gap: '3px', marginTop: '3px' }}
+                            style={{ fontSize: '0.8rem', color: '#e11d48', display: 'inline-flex', alignItems: 'center', gap: '3px', marginTop: '3px', fontWeight: 600 }}
                           >
                             Supplier Link <ExternalLink size={12} />
                           </a>
                         )}
                       </td>
                       <td style={{ padding: '1rem' }}>
-                        <div style={{ color: '#ffffff', fontWeight: 600 }}>{reel.user?.name || 'Creator'}</div>
-                        <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>ID #{reel.user?.id || 'N/A'}</div>
+                        <div style={{ color: '#0f172a', fontWeight: 600 }}>{reel.user?.name || 'Creator'}</div>
+                        <div style={{ fontSize: '0.75rem', color: '#64748b' }}>ID #{reel.user?.id || 'N/A'}</div>
                       </td>
                       <td style={{ padding: '1rem' }}>
                         <span style={{
-                          backgroundColor: 'rgba(244, 63, 94, 0.15)',
-                          color: '#f43f5e',
+                          backgroundColor: '#ffe4e6',
+                          color: '#be123c',
                           padding: '0.2rem 0.6rem',
                           borderRadius: '6px',
                           fontSize: '0.75rem',
@@ -771,6 +789,7 @@ const AdminDashboardContent: React.FC = () => {
                               display: 'flex',
                               alignItems: 'center',
                               gap: '4px',
+                              boxShadow: '0 2px 4px rgba(16, 185, 129, 0.25)',
                             }}
                           >
                             <ThumbsUp size={13} /> Approve (Live)
@@ -789,6 +808,7 @@ const AdminDashboardContent: React.FC = () => {
                               display: 'flex',
                               alignItems: 'center',
                               gap: '4px',
+                              boxShadow: '0 2px 4px rgba(239, 68, 68, 0.25)',
                             }}
                           >
                             <ThumbsDown size={13} /> Reject
@@ -804,33 +824,34 @@ const AdminDashboardContent: React.FC = () => {
         </div>
       )}
 
-      {/* 3. Podcasts Oversight Tab */}
+      {/* 3. Podcasts Oversight Tab (Light Theme) */}
       {activeTab === 'PODCASTS' && (
         <div>
           {isLoading ? (
-            <div style={{ textAlign: 'center', padding: '4rem', color: '#94a3b8' }}>
-              <RefreshCw size={24} className="animate-spin" style={{ margin: '0 auto 0.75rem' }} />
+            <div style={{ textAlign: 'center', padding: '4rem', color: '#64748b' }}>
+              <RefreshCw size={24} className="animate-spin" style={{ margin: '0 auto 0.75rem', color: '#7c3aed' }} />
               <div>Loading podcast episodes...</div>
             </div>
           ) : podcasts.length === 0 ? (
             <div style={{
-              backgroundColor: '#0f172a',
-              border: '1px dashed #334155',
+              backgroundColor: '#ffffff',
+              border: '1px dashed #cbd5e1',
               borderRadius: '16px',
               textAlign: 'center',
               padding: '4rem 2rem',
+              boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04)',
             }}>
-              <Headphones size={44} color="#8b5cf6" style={{ margin: '0 auto 1rem' }} />
-              <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: '#f8fafc', margin: 0 }}>No Podcasts Published</h3>
-              <p style={{ color: '#94a3b8', fontSize: '0.88rem', maxWidth: '480px', margin: '0.5rem auto 0' }}>
+              <Headphones size={44} color="#7c3aed" style={{ margin: '0 auto 1rem' }} />
+              <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: '#0f172a', margin: 0 }}>No Podcasts Published</h3>
+              <p style={{ color: '#64748b', fontSize: '0.88rem', maxWidth: '480px', margin: '0.5rem auto 0' }}>
                 There are no podcasts currently in the database. When creators publish audio stories, you can listen, oversee metadata, and manage them here.
               </p>
             </div>
           ) : (
-            <div className="table-container" style={{ backgroundColor: '#0f172a', borderRadius: '16px', border: '1px solid #1e293b' }}>
+            <div className="table-container" style={{ backgroundColor: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0', boxShadow: '0 2px 4px rgba(15, 23, 42, 0.04)' }}>
               <table className="table" style={{ width: '100%' }}>
                 <thead>
-                  <tr style={{ borderBottom: '1px solid #1e293b', color: '#94a3b8', fontSize: '0.8rem', textAlign: 'left' }}>
+                  <tr style={{ borderBottom: '1px solid #e2e8f0', backgroundColor: '#f8fafc', color: '#475569', fontSize: '0.8rem', textAlign: 'left' }}>
                     <th style={{ padding: '1rem' }}>ID</th>
                     <th style={{ padding: '1rem' }}>Episode Title & Host</th>
                     <th style={{ padding: '1rem' }}>Audio Stream Preview</th>
@@ -841,11 +862,11 @@ const AdminDashboardContent: React.FC = () => {
                 </thead>
                 <tbody>
                   {podcasts.map((pod) => (
-                    <tr key={pod.id} style={{ borderBottom: '1px solid #1e293b' }}>
-                      <td style={{ padding: '1rem', fontWeight: 700, color: '#8b5cf6' }}>#{pod.id}</td>
+                    <tr key={pod.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                      <td style={{ padding: '1rem', fontWeight: 700, color: '#7c3aed' }}>#{pod.id}</td>
                       <td style={{ padding: '1rem' }}>
-                        <strong style={{ color: '#ffffff', display: 'block' }}>{pod.title}</strong>
-                        <span style={{ fontSize: '0.8rem', color: '#94a3b8' }}>
+                        <strong style={{ color: '#0f172a', display: 'block' }}>{pod.title}</strong>
+                        <span style={{ fontSize: '0.8rem', color: '#64748b' }}>
                           Host: {pod.hostName} {pod.guestName ? `• Guest: ${pod.guestName}` : ''}
                         </span>
                       </td>
@@ -854,8 +875,8 @@ const AdminDashboardContent: React.FC = () => {
                       </td>
                       <td style={{ padding: '1rem' }}>
                         <span style={{
-                          backgroundColor: 'rgba(139, 92, 246, 0.15)',
-                          color: '#a78bfa',
+                          backgroundColor: '#ede9fe',
+                          color: '#6d28d9',
                           padding: '0.2rem 0.6rem',
                           borderRadius: '6px',
                           fontSize: '0.75rem',
@@ -864,16 +885,16 @@ const AdminDashboardContent: React.FC = () => {
                           {pod.category}
                         </span>
                       </td>
-                      <td style={{ padding: '1rem', fontSize: '0.82rem', color: '#94a3b8' }}>
+                      <td style={{ padding: '1rem', fontSize: '0.82rem', color: '#64748b' }}>
                         {pod.playsCount} plays • {pod.likesCount} likes
                       </td>
                       <td style={{ padding: '1rem' }}>
                         <button
                           onClick={() => handleDeletePodcast(pod.id)}
                           style={{
-                            backgroundColor: 'rgba(239, 68, 68, 0.15)',
-                            color: '#f87171',
-                            border: '1px solid rgba(239, 68, 68, 0.3)',
+                            backgroundColor: '#fef2f2',
+                            color: '#dc2626',
+                            border: '1px solid #fecaca',
                             borderRadius: '6px',
                             padding: '0.35rem 0.75rem',
                             fontSize: '0.78rem',
@@ -882,7 +903,10 @@ const AdminDashboardContent: React.FC = () => {
                             display: 'flex',
                             alignItems: 'center',
                             gap: '4px',
+                            transition: 'all 0.15s ease',
                           }}
+                          onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#fee2e2')}
+                          onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#fef2f2')}
                         >
                           <Trash2 size={13} /> Remove
                         </button>
@@ -896,19 +920,19 @@ const AdminDashboardContent: React.FC = () => {
         </div>
       )}
 
-      {/* 4. User Moderation Tab */}
+      {/* 4. User Moderation Tab (Light Theme) */}
       {activeTab === 'USERS' && (
         <div>
           {isLoading ? (
-            <div style={{ textAlign: 'center', padding: '4rem', color: '#94a3b8' }}>
-              <RefreshCw size={24} className="animate-spin" style={{ margin: '0 auto 0.75rem' }} />
+            <div style={{ textAlign: 'center', padding: '4rem', color: '#64748b' }}>
+              <RefreshCw size={24} className="animate-spin" style={{ margin: '0 auto 0.75rem', color: '#0284c7' }} />
               <div>Loading users...</div>
             </div>
           ) : (
-            <div className="table-container" style={{ backgroundColor: '#0f172a', borderRadius: '16px', border: '1px solid #1e293b' }}>
+            <div className="table-container" style={{ backgroundColor: '#ffffff', borderRadius: '16px', border: '1px solid #e2e8f0', boxShadow: '0 2px 4px rgba(15, 23, 42, 0.04)' }}>
               <table className="table" style={{ width: '100%' }}>
                 <thead>
-                  <tr style={{ borderBottom: '1px solid #1e293b', color: '#94a3b8', fontSize: '0.8rem', textAlign: 'left' }}>
+                  <tr style={{ borderBottom: '1px solid #e2e8f0', backgroundColor: '#f8fafc', color: '#475569', fontSize: '0.8rem', textAlign: 'left' }}>
                     <th style={{ padding: '1rem' }}>ID</th>
                     <th style={{ padding: '1rem' }}>User Name</th>
                     <th style={{ padding: '1rem' }}>Email Address</th>
@@ -919,18 +943,18 @@ const AdminDashboardContent: React.FC = () => {
                 </thead>
                 <tbody>
                   {users.map((u) => (
-                    <tr key={u.id} style={{ borderBottom: '1px solid #1e293b' }}>
-                      <td style={{ padding: '1rem', fontWeight: 700, color: '#38bdf8' }}>#{u.id}</td>
-                      <td style={{ padding: '1rem', color: '#ffffff', fontWeight: 600 }}>{u.firstName} {u.lastName}</td>
-                      <td style={{ padding: '1rem', color: '#94a3b8', fontSize: '0.85rem' }}>{u.email}</td>
+                    <tr key={u.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                      <td style={{ padding: '1rem', fontWeight: 700, color: '#0284c7' }}>#{u.id}</td>
+                      <td style={{ padding: '1rem', color: '#0f172a', fontWeight: 600 }}>{u.firstName} {u.lastName}</td>
+                      <td style={{ padding: '1rem', color: '#64748b', fontSize: '0.85rem' }}>{u.email}</td>
                       <td style={{ padding: '1rem' }}>
                         <div style={{ display: 'flex', gap: '0.3rem', flexWrap: 'wrap' }}>
                           {u.roles?.map((r) => (
                             <span 
                               key={r} 
                               style={{ 
-                                backgroundColor: r === 'ROLE_ADMIN' ? 'rgba(244, 63, 94, 0.2)' : 'rgba(56, 189, 248, 0.15)',
-                                color: r === 'ROLE_ADMIN' ? '#f43f5e' : '#38bdf8',
+                                backgroundColor: r === 'ROLE_ADMIN' ? '#ffe4e6' : '#e0f2fe',
+                                color: r === 'ROLE_ADMIN' ? '#be123c' : '#0369a1',
                                 padding: '0.15rem 0.5rem',
                                 borderRadius: '4px',
                                 fontSize: '0.72rem',
@@ -944,8 +968,8 @@ const AdminDashboardContent: React.FC = () => {
                       </td>
                       <td style={{ padding: '1rem' }}>
                         <span style={{
-                          backgroundColor: u.status === 'ACTIVE' ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.15)',
-                          color: u.status === 'ACTIVE' ? '#34d399' : '#f87171',
+                          backgroundColor: u.status === 'ACTIVE' ? '#dcfce7' : '#fee2e2',
+                          color: u.status === 'ACTIVE' ? '#15803d' : '#b91c1c',
                           padding: '0.2rem 0.6rem',
                           borderRadius: '6px',
                           fontSize: '0.75rem',
@@ -958,14 +982,15 @@ const AdminDashboardContent: React.FC = () => {
                         <button
                           onClick={() => handleStatusChange(u.id, u.status)}
                           style={{
-                            backgroundColor: u.status === 'ACTIVE' ? 'rgba(239, 68, 68, 0.15)' : 'rgba(16, 185, 129, 0.15)',
-                            color: u.status === 'ACTIVE' ? '#f87171' : '#34d399',
-                            border: `1px solid ${u.status === 'ACTIVE' ? 'rgba(239, 68, 68, 0.3)' : 'rgba(16, 185, 129, 0.3)'}`,
+                            backgroundColor: u.status === 'ACTIVE' ? '#fef2f2' : '#f0fdf4',
+                            color: u.status === 'ACTIVE' ? '#dc2626' : '#16a34a',
+                            border: `1px solid ${u.status === 'ACTIVE' ? '#fecaca' : '#bbf7d0'}`,
                             borderRadius: '6px',
                             padding: '0.35rem 0.8rem',
                             fontSize: '0.78rem',
                             fontWeight: 700,
                             cursor: 'pointer',
+                            transition: 'all 0.15s ease',
                           }}
                         >
                           {u.status === 'ACTIVE' ? 'Suspend Account' : 'Activate Account'}
@@ -980,13 +1005,13 @@ const AdminDashboardContent: React.FC = () => {
         </div>
       )}
 
-      {/* Review Modal for Assistance Applications */}
+      {/* Review Modal for Assistance Applications (Light Theme) */}
       {reviewModalRequest && (
         <div style={{
           position: 'fixed',
           inset: 0,
-          backgroundColor: 'rgba(0, 0, 0, 0.8)',
-          backdropFilter: 'blur(8px)',
+          backgroundColor: 'rgba(15, 23, 42, 0.45)',
+          backdropFilter: 'blur(6px)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -994,26 +1019,26 @@ const AdminDashboardContent: React.FC = () => {
           padding: '1rem',
         }}>
           <div style={{
-            backgroundColor: '#0f172a',
-            border: '1px solid #1e293b',
+            backgroundColor: '#ffffff',
+            border: '1px solid #e2e8f0',
             borderRadius: '20px',
             maxWidth: '560px',
             width: '100%',
             padding: '2rem',
-            boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.7)',
+            boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)',
           }}>
-            <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#ffffff', margin: '0 0 0.5rem 0' }}>
+            <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#0f172a', margin: '0 0 0.5rem 0' }}>
               Authorize Beneficiary Application #{reviewModalRequest.id}
             </h3>
-            <p style={{ fontSize: '0.88rem', color: '#94a3b8', margin: '0 0 1.5rem 0', lineHeight: 1.5 }}>
-              Application: <strong style={{ color: '#ffffff' }}>{reviewModalRequest.title}</strong> by <strong style={{ color: '#ffffff' }}>{reviewModalRequest.userFullName}</strong>
+            <p style={{ fontSize: '0.88rem', color: '#475569', margin: '0 0 1.5rem 0', lineHeight: 1.5 }}>
+              Application: <strong style={{ color: '#0f172a' }}>{reviewModalRequest.title}</strong> by <strong style={{ color: '#0f172a' }}>{reviewModalRequest.userFullName}</strong>
               <br />
-              Requested Funding: <strong style={{ color: '#10b981' }}>${Number(reviewModalRequest.targetAmount || 0).toLocaleString()}</strong> ({reviewModalRequest.category})
+              Requested Funding: <strong style={{ color: '#059669' }}>${Number(reviewModalRequest.targetAmount || 0).toLocaleString()}</strong> ({reviewModalRequest.category})
             </p>
 
             <form onSubmit={handleReviewSubmit}>
               <div style={{ marginBottom: '1.25rem' }}>
-                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#cbd5e1', marginBottom: '0.5rem', textTransform: 'uppercase' }}>
+                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#475569', marginBottom: '0.5rem', textTransform: 'uppercase' }}>
                   Administrative Decision
                 </label>
                 <div style={{ display: 'flex', gap: '1rem' }}>
@@ -1023,8 +1048,8 @@ const AdminDashboardContent: React.FC = () => {
                     alignItems: 'center',
                     gap: '0.5rem',
                     padding: '0.75rem',
-                    backgroundColor: reviewAction === 'APPROVE' ? 'rgba(16, 185, 129, 0.15)' : '#1e293b',
-                    border: `1px solid ${reviewAction === 'APPROVE' ? '#10b981' : '#334155'}`,
+                    backgroundColor: reviewAction === 'APPROVE' ? '#f0fdf4' : '#f8fafc',
+                    border: `1px solid ${reviewAction === 'APPROVE' ? '#10b981' : '#e2e8f0'}`,
                     borderRadius: '10px',
                     cursor: 'pointer',
                   }}>
@@ -1035,8 +1060,8 @@ const AdminDashboardContent: React.FC = () => {
                       onChange={() => setReviewAction('APPROVE')}
                     />
                     <div>
-                      <strong style={{ color: '#34d399', fontSize: '0.85rem', display: 'block' }}>Approve for Funding</strong>
-                      <span style={{ fontSize: '0.72rem', color: '#94a3b8' }}>Publishes to donors on website</span>
+                      <strong style={{ color: '#15803d', fontSize: '0.85rem', display: 'block' }}>Approve for Funding</strong>
+                      <span style={{ fontSize: '0.72rem', color: '#64748b' }}>Publishes to donors on website</span>
                     </div>
                   </label>
 
@@ -1046,8 +1071,8 @@ const AdminDashboardContent: React.FC = () => {
                     alignItems: 'center',
                     gap: '0.5rem',
                     padding: '0.75rem',
-                    backgroundColor: reviewAction === 'REJECT' ? 'rgba(239, 68, 68, 0.15)' : '#1e293b',
-                    border: `1px solid ${reviewAction === 'REJECT' ? '#ef4444' : '#334155'}`,
+                    backgroundColor: reviewAction === 'REJECT' ? '#fef2f2' : '#f8fafc',
+                    border: `1px solid ${reviewAction === 'REJECT' ? '#ef4444' : '#e2e8f0'}`,
                     borderRadius: '10px',
                     cursor: 'pointer',
                   }}>
@@ -1058,15 +1083,15 @@ const AdminDashboardContent: React.FC = () => {
                       onChange={() => setReviewAction('REJECT')}
                     />
                     <div>
-                      <strong style={{ color: '#f87171', fontSize: '0.85rem', display: 'block' }}>Reject Application</strong>
-                      <span style={{ fontSize: '0.72rem', color: '#94a3b8' }}>Marks rejected with reason</span>
+                      <strong style={{ color: '#dc2626', fontSize: '0.85rem', display: 'block' }}>Reject Application</strong>
+                      <span style={{ fontSize: '0.72rem', color: '#64748b' }}>Marks rejected with reason</span>
                     </div>
                   </label>
                 </div>
               </div>
 
               <div style={{ marginBottom: '1.5rem' }}>
-                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#cbd5e1', marginBottom: '0.5rem', textTransform: 'uppercase' }}>
+                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#475569', marginBottom: '0.5rem', textTransform: 'uppercase' }}>
                   Administrative Feedback & Review Notes
                 </label>
                 <textarea
@@ -1077,11 +1102,11 @@ const AdminDashboardContent: React.FC = () => {
                   onChange={(e) => setReviewRemarks(e.target.value)}
                   style={{
                     width: '100%',
-                    backgroundColor: '#1e293b',
-                    border: '1px solid #334155',
+                    backgroundColor: '#f8fafc',
+                    border: '1px solid #cbd5e1',
                     borderRadius: '10px',
                     padding: '0.75rem',
-                    color: '#ffffff',
+                    color: '#0f172a',
                     fontSize: '0.85rem',
                     outline: 'none',
                     resize: 'none',
@@ -1095,9 +1120,9 @@ const AdminDashboardContent: React.FC = () => {
                   onClick={() => setReviewModalRequest(null)}
                   style={{
                     flex: 1,
-                    backgroundColor: 'transparent',
-                    border: '1px solid #334155',
-                    color: '#94a3b8',
+                    backgroundColor: '#f1f5f9',
+                    border: '1px solid #cbd5e1',
+                    color: '#475569',
                     padding: '0.65rem',
                     borderRadius: '10px',
                     fontWeight: 600,
@@ -1117,6 +1142,7 @@ const AdminDashboardContent: React.FC = () => {
                     padding: '0.65rem',
                     fontWeight: 700,
                     cursor: 'pointer',
+                    boxShadow: reviewAction === 'APPROVE' ? '0 2px 4px rgba(16, 185, 129, 0.25)' : '0 2px 4px rgba(239, 68, 68, 0.25)',
                   }}
                 >
                   Confirm {reviewAction === 'APPROVE' ? 'Approval & Publish to Donors' : 'Rejection'}
