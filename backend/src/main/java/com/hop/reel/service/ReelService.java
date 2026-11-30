@@ -741,8 +741,28 @@ public class ReelService {
 
     // --- Admin Operations ---
 
-    @Transactional(readOnly = true)
+    @Transactional
     public Page<ReelFeedItemResponse> getAdminReels(ReelStatus status, Pageable pageable, Long adminUserId) {
+        // Auto-sync any cloud reels currently in UPLOADING or PROCESSING
+        try {
+            List<Reel> pendingCloud = reelRepository.findByStatusIn(List.of(ReelStatus.UPLOADING, ReelStatus.PROCESSING), Pageable.unpaged()).getContent();
+            for (Reel r : pendingCloud) {
+                if ("bunny".equalsIgnoreCase(r.getStorageProvider()) && r.getStorageKey() != null) {
+                    try {
+                        BunnyVideoStorageProvider bunny = videoProviderRegistry.getBunnyProvider();
+                        BunnyVideoResponse video = bunny.getVideo(r.getStorageKey());
+                        if (video != null && video.getStatus() != null) {
+                            applyBunnyStatusUpdate(r.getStorageKey(), video.getStatus());
+                        }
+                    } catch (Exception ex) {
+                        log.debug("Bunny sync during admin queue fetch skipped for reel {}: {}", r.getId(), ex.getMessage());
+                    }
+                }
+            }
+        } catch (Exception e) {
+            log.warn("Cloud reel auto-sync during admin queue fetch failed: {}", e.getMessage());
+        }
+
         if (status == null || status == ReelStatus.PENDING_REVIEW) {
             return reelRepository.findByStatusIn(List.of(ReelStatus.PENDING_REVIEW, ReelStatus.PROCESSING, ReelStatus.UPLOADING), pageable)
                     .map(reel -> mapToFeedItem(reel, adminUserId));
@@ -755,6 +775,19 @@ public class ReelService {
     public ReelFeedItemResponse approveReel(Long reelId, Long adminUserId) {
         Reel reel = reelRepository.findById(reelId)
                 .orElseThrow(() -> new ResourceNotFoundException("Reel not found with ID: " + reelId));
+
+        if ("bunny".equalsIgnoreCase(reel.getStorageProvider()) && reel.getStorageKey() != null) {
+            try {
+                BunnyVideoStorageProvider bunny = videoProviderRegistry.getBunnyProvider();
+                BunnyVideoResponse videoDetails = bunny.getVideo(reel.getStorageKey());
+                if (videoDetails != null && videoDetails.getLength() != null && videoDetails.getLength() > 0) {
+                    reel.setDurationSec(videoDetails.getLength());
+                    reel.setDurationSeconds(videoDetails.getLength());
+                }
+            } catch (Exception ex) {
+                log.debug("Could not query Bunny video details on approval for reel {}: {}", reelId, ex.getMessage());
+            }
+        }
 
         reel.setStatus(ReelStatus.LIVE);
         reel.setRejectionReason(null);
