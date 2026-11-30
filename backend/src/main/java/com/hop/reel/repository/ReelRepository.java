@@ -48,6 +48,8 @@ public interface ReelRepository extends JpaRepository<Reel, Long> {
      */
     Page<Reel> findByStatus(ReelStatus status, Pageable pageable);
 
+    Page<Reel> findByStatusIn(List<ReelStatus> statuses, Pageable pageable);
+
     @Modifying
     @Query("UPDATE Reel r SET r.viewsCount = r.viewsCount + 1 WHERE r.id = :id")
     void incrementViewsCount(@Param("id") Long id);

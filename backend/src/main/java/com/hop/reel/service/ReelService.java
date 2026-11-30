@@ -107,7 +107,7 @@ public class ReelService {
                 .assistanceRequest(assistance)
                 .durationSec(durationSeconds != null ? durationSeconds : 15)
                 .durationSeconds(durationSeconds != null ? durationSeconds : 15)
-                .status(ReelStatus.LIVE)
+                .status(ReelStatus.PENDING_REVIEW)
                 .consentGiven(true)
                 .viewsCount(0L)
                 .likesCount(0)
@@ -116,7 +116,7 @@ public class ReelService {
                 .build();
 
         Reel saved = reelRepository.save(reel);
-        log.info("Created new Reel ID: {} (status=LIVE) for user: {}", saved.getId(), user.getEmail());
+        log.info("Created new Reel ID: {} (status=PENDING_REVIEW) for user: {}", saved.getId(), user.getEmail());
         return mapToFeedItem(saved, userId);
     }
 
@@ -699,6 +699,10 @@ public class ReelService {
 
     @Transactional(readOnly = true)
     public Page<ReelFeedItemResponse> getAdminReels(ReelStatus status, Pageable pageable, Long adminUserId) {
+        if (status == null || status == ReelStatus.PENDING_REVIEW) {
+            return reelRepository.findByStatusIn(List.of(ReelStatus.PENDING_REVIEW, ReelStatus.PROCESSING, ReelStatus.UPLOADING), pageable)
+                    .map(reel -> mapToFeedItem(reel, adminUserId));
+        }
         return reelRepository.findByStatus(status, pageable)
                 .map(reel -> mapToFeedItem(reel, adminUserId));
     }
