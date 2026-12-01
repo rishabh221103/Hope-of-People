@@ -249,7 +249,6 @@ export const Navbar: React.FC = () => {
                   transition: 'all 0.15s ease',
                 }}
               >
-                <Shield size={16} color="#e11d48" />
                 <span>Admin Dashboard</span>
               </Link>
 
@@ -364,7 +363,6 @@ export const Navbar: React.FC = () => {
               onClick={() => setMobileMenuOpen(false)}
               style={{ color: '#000000', display: 'flex', alignItems: 'center', gap: '0.6rem' }}
             >
-              <Shield size={18} color="#e11d48" />
               <span>Admin Dashboard</span>
             </Link>
 
