@@ -21,7 +21,6 @@ export const MainLayout: React.FC = () => {
       <Navbar />
       <main
         className={`main-content ${isFluidRoute ? 'main-content-fluid' : ''}`}
-        style={isFluidRoute ? { maxWidth: '100%', width: '100%', padding: '1.5rem 2rem' } : undefined}
       >
         <Outlet />
       </main>
