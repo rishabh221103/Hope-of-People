@@ -1231,7 +1231,7 @@ const AdminDashboardContent: React.FC = () => {
 
                   <span style={{
                     backgroundColor: '#f0f9ff',
-                    color: '#0369a1',
+                    color: '#000000',
                     border: '1px solid #bae6fd',
                     borderRadius: '8px',
                     padding: '0.4rem 0.7rem',
@@ -1305,7 +1305,7 @@ const AdminDashboardContent: React.FC = () => {
                                   key={r} 
                                   style={{ 
                                     backgroundColor: r === 'ROLE_ADMIN' ? '#ffe4e6' : '#e0f2fe',
-                                    color: r === 'ROLE_ADMIN' ? '#be123c' : '#0369a1',
+                                    color: '#000000',
                                     padding: '0.15rem 0.5rem',
                                     borderRadius: '4px',
                                     fontSize: '0.72rem',
@@ -1320,7 +1320,7 @@ const AdminDashboardContent: React.FC = () => {
                           <td style={{ padding: '1rem' }}>
                             <span style={{
                               backgroundColor: u.status === 'ACTIVE' ? '#dcfce7' : '#fee2e2',
-                              color: u.status === 'ACTIVE' ? '#15803d' : '#b91c1c',
+                              color: '#000000',
                               padding: '0.2rem 0.6rem',
                               borderRadius: '6px',
                               fontSize: '0.75rem',
@@ -1334,7 +1334,7 @@ const AdminDashboardContent: React.FC = () => {
                               onClick={() => handleStatusChange(u.id, u.status)}
                               style={{
                                 backgroundColor: u.status === 'ACTIVE' ? '#fef2f2' : '#f0fdf4',
-                                color: u.status === 'ACTIVE' ? '#dc2626' : '#16a34a',
+                                color: '#000000',
                                 border: `1px solid ${u.status === 'ACTIVE' ? '#fecaca' : '#bbf7d0'}`,
                                 borderRadius: '6px',
                                 padding: '0.35rem 0.8rem',
