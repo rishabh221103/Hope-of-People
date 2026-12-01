@@ -9,17 +9,21 @@ export const MainLayout: React.FC = () => {
   const isAuthRoute =
     location.pathname.startsWith('/login') ||
     location.pathname.startsWith('/register');
+  const isMessagesRoute = location.pathname.startsWith('/messages');
 
   return (
-    <div className="app-container">
+    <div
+      className="app-container"
+      style={isMessagesRoute ? { height: '100vh', maxHeight: '100vh', overflow: 'hidden' } : undefined}
+    >
       <Navbar />
       <main
-        className={`main-content ${!isAuthRoute ? 'main-content-fluid' : ''}`}
+        className={`main-content ${!isAuthRoute ? 'main-content-fluid' : ''} ${isMessagesRoute ? 'main-content-messages' : ''}`}
       >
         <Outlet />
       </main>
       <GlobalAudioPlayerBar />
-      <Footer />
+      {!isMessagesRoute && <Footer />}
     </div>
   );
 };

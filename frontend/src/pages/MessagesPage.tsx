@@ -13,6 +13,7 @@ import {
   CheckCheck,
   Users,
   Loader2,
+  ArrowLeft,
 } from 'lucide-react';
 
 export const MessagesPage: React.FC = () => {
@@ -31,10 +32,15 @@ export const MessagesPage: React.FC = () => {
   const [sending, setSending] = useState(false);
   const [searchFilter, setSearchFilter] = useState('');
 
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const messagesContainerRef = useRef<HTMLDivElement>(null);
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  const scrollToBottom = (smooth = true) => {
+    const el = messagesContainerRef.current;
+    if (!el) return;
+    el.scrollTo({
+      top: el.scrollHeight,
+      behavior: smooth ? 'smooth' : 'auto',
+    });
   };
 
   const loadConversations = async (maintainSelected = true) => {
@@ -86,7 +92,7 @@ export const MessagesPage: React.FC = () => {
         const msgs = await messageService.getConversation(selectedUserId);
         if (isMounted) {
           setMessages(msgs || []);
-          setTimeout(scrollToBottom, 80);
+          setTimeout(() => scrollToBottom(false), 60);
         }
       } catch (err) {
         console.error('Failed to fetch conversation', err);
@@ -105,7 +111,7 @@ export const MessagesPage: React.FC = () => {
           if (isMounted) {
             setMessages((prev) => {
               if (msgs.length !== prev.length) {
-                setTimeout(scrollToBottom, 60);
+                setTimeout(() => scrollToBottom(true), 60);
                 return msgs;
               }
               return prev;
@@ -138,7 +144,7 @@ export const MessagesPage: React.FC = () => {
       const sent = await messageService.sendMessage(selectedUserId, textToSend);
       setMessages((prev) => [...prev, sent]);
       setNewMessageText('');
-      setTimeout(scrollToBottom, 50);
+      setTimeout(() => scrollToBottom(true), 40);
 
       // Refresh conversations list to update snippet
       loadConversations(true);
@@ -154,83 +160,38 @@ export const MessagesPage: React.FC = () => {
   );
 
   return (
-    <div className="page-container" style={{ width: '100%', padding: '0 0 2rem' }}>
-      {/* Top Banner */}
-      <div
-        style={{
-          background: 'linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%)',
-          borderRadius: '16px',
-          padding: '1.75rem 2rem',
-          color: '#ffffff',
-          marginBottom: '1.5rem',
-          boxShadow: '0 8px 20px -4px rgba(30, 58, 138, 0.25)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '1rem',
-        }}
-      >
-        <div>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', backgroundColor: 'rgba(255,255,255,0.15)', padding: '0.25rem 0.75rem', borderRadius: '9999px', fontSize: '0.8rem', fontWeight: 600, marginBottom: '0.5rem' }}>
-            <MessageSquare size={13} />
-            <span>HOP Messenger</span>
-          </div>
-          <h1 style={{ fontSize: '1.65rem', fontWeight: 800, margin: '0 0 0.35rem 0', color: '#ffffff' }}>
-            Community Direct Messaging
-          </h1>
-          <p style={{ margin: 0, opacity: 0.85, fontSize: '0.9rem', maxWidth: '600px' }}>
-            Connect and communicate directly with verified community members, coordinate aid deliveries, and stay updated in real time.
-          </p>
-        </div>
-
-        <Link
-          to="/network"
-          className="btn"
-          style={{
-            backgroundColor: 'rgba(255,255,255,0.2)',
-            color: '#ffffff',
-            border: '1px solid rgba(255,255,255,0.3)',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '0.5rem',
-            padding: '0.55rem 1rem',
-            borderRadius: '10px',
-            textDecoration: 'none',
-            fontSize: '0.85rem',
-            fontWeight: 600,
-          }}
-        >
-          <Users size={15} />
-          <span>My Network</span>
-        </Link>
-      </div>
-
-      {/* Main Chat Frame */}
-      <div
-        style={{
-          backgroundColor: '#ffffff',
-          borderRadius: '16px',
-          border: '1px solid #e2e8f0',
-          boxShadow: '0 4px 16px rgba(0,0,0,0.06)',
-          display: 'grid',
-          gridTemplateColumns: 'minmax(280px, 340px) 1fr',
-          minHeight: '620px',
-          height: 'calc(100vh - 280px)',
-          overflow: 'hidden',
-        }}
-      >
+    <div style={{ width: '100%', height: '100%', minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+      {/* Fixed WhatsApp-style Chat Frame */}
+      <div className={`messages-shell ${selectedUserId && activePartner ? 'has-active-chat' : ''}`}>
         {/* Left Column: Conversations List */}
-        <div
-          style={{
-            borderRight: '1px solid #e2e8f0',
-            display: 'flex',
-            flexDirection: 'column',
-            backgroundColor: '#f8fafc',
-          }}
-        >
-          {/* Search Header */}
-          <div style={{ padding: '1rem', borderBottom: '1px solid #e2e8f0' }}>
+        <div className="messages-sidebar">
+          {/* Compact Sidebar Header + Search */}
+          <div style={{ padding: '0.9rem 1rem', borderBottom: '1px solid #e2e8f0', backgroundColor: '#ffffff', flexShrink: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <MessageSquare size={18} color="#2563eb" />
+                <h2 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, color: '#0f172a' }}>Chats</h2>
+              </div>
+              <Link
+                to="/network"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.35rem',
+                  fontSize: '0.76rem',
+                  fontWeight: 600,
+                  color: '#2563eb',
+                  backgroundColor: '#eff6ff',
+                  border: '1px solid #bfdbfe',
+                  padding: '0.3rem 0.65rem',
+                  borderRadius: '8px',
+                  textDecoration: 'none',
+                }}
+              >
+                <Users size={13} />
+                <span>My Network</span>
+              </Link>
+            </div>
             <div style={{ position: 'relative' }}>
               <Search
                 size={16}
@@ -253,7 +214,7 @@ export const MessagesPage: React.FC = () => {
                   fontSize: '0.85rem',
                   borderRadius: '8px',
                   border: '1px solid #cbd5e1',
-                  backgroundColor: '#ffffff',
+                  backgroundColor: '#f8fafc',
                   outline: 'none',
                 }}
               />
@@ -261,7 +222,7 @@ export const MessagesPage: React.FC = () => {
           </div>
 
           {/* Conversations Scrollable List */}
-          <div style={{ flex: 1, overflowY: 'auto' }}>
+          <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
             {loadingConversations ? (
               <div style={{ padding: '2rem', textAlign: 'center', color: '#64748b' }}>
                 <Loader2 size={24} className="animate-spin" style={{ margin: '0 auto 0.5rem' }} />
@@ -357,10 +318,10 @@ export const MessagesPage: React.FC = () => {
         </div>
 
         {/* Right Column: Chat Thread */}
-        <div style={{ display: 'flex', flexDirection: 'column', backgroundColor: '#ffffff' }}>
+        <div className="messages-thread">
           {selectedUserId && activePartner ? (
             <>
-              {/* Chat Thread Header */}
+              {/* Chat Thread Header (Always Pinned at Top) */}
               <div
                 style={{
                   padding: '0.85rem 1.25rem',
@@ -369,9 +330,32 @@ export const MessagesPage: React.FC = () => {
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   backgroundColor: '#ffffff',
+                  flexShrink: 0,
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedUserId(null);
+                      setActivePartner(null);
+                      setSearchParams({});
+                    }}
+                    className="messages-mobile-back"
+                    aria-label="Back to chats"
+                    style={{
+                      background: '#f1f5f9',
+                      border: '1px solid #e2e8f0',
+                      borderRadius: '8px',
+                      padding: '0.4rem',
+                      color: '#334155',
+                      cursor: 'pointer',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <ArrowLeft size={16} />
+                  </button>
                   <div
                     style={{
                       width: '40px',
@@ -385,6 +369,7 @@ export const MessagesPage: React.FC = () => {
                       fontWeight: 700,
                       fontSize: '1rem',
                       border: '2px solid #bfdbfe',
+                      flexShrink: 0,
                     }}
                   >
                     {activePartner.otherUserName.charAt(0).toUpperCase()}
@@ -409,10 +394,12 @@ export const MessagesPage: React.FC = () => {
                 </Link>
               </div>
 
-              {/* Message List Scroll Area */}
+              {/* Message List Scroll Area (ONLY This Region Scrolls) */}
               <div
+                ref={messagesContainerRef}
                 style={{
                   flex: 1,
+                  minHeight: 0,
                   overflowY: 'auto',
                   padding: '1.25rem',
                   display: 'flex',
@@ -486,10 +473,9 @@ export const MessagesPage: React.FC = () => {
                     );
                   })
                 )}
-                <div ref={messagesEndRef} />
               </div>
 
-              {/* Chat Input Bar */}
+              {/* Chat Input Bar (Always Pinned at Bottom) */}
               <form
                 onSubmit={handleSendMessage}
                 style={{
@@ -499,6 +485,7 @@ export const MessagesPage: React.FC = () => {
                   alignItems: 'center',
                   gap: '0.65rem',
                   backgroundColor: '#ffffff',
+                  flexShrink: 0,
                 }}
               >
                 <input
