@@ -21,7 +21,7 @@ export const AboutPage: React.FC = () => {
   const isDonor = hasRole('ROLE_DONOR');
 
   return (
-    <div style={{ maxWidth: '1100px', margin: '0 auto', paddingBottom: '4rem' }}>
+    <div style={{ width: '100%', paddingBottom: '4rem' }}>
       {/* Brand Hero Header */}
       <section
         style={{
@@ -174,7 +174,7 @@ export const AboutPage: React.FC = () => {
 
       {/* Mission & Problem Statement */}
       <section className="card" style={{ padding: 'clamp(1.5rem, 4vw, 2.75rem)', marginBottom: '3.5rem' }}>
-        <div style={{ maxWidth: '850px', margin: '0 auto' }}>
+        <div style={{ width: '100%' }}>
           <span className="badge badge-active" style={{ marginBottom: '0.75rem', display: 'inline-block' }}>
             Our Purpose & Vision
           </span>
@@ -190,7 +190,7 @@ export const AboutPage: React.FC = () => {
             <strong>HOP changes this equation completely:</strong>
           </p>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1.25rem' }}>
+          <div className="grid-4">
             <div style={{ display: 'flex', gap: '0.75rem' }}>
               <CheckCircle size={20} color="var(--accent)" style={{ flexShrink: 0, marginTop: '2px' }} />
               <div>

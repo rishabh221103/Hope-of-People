@@ -165,10 +165,11 @@ export const PodcastsPage: React.FC = () => {
           color: '#ffffff',
           padding: '3rem 1.5rem',
           textAlign: 'center',
+          borderRadius: '18px',
           boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)',
         }}
       >
-        <div style={{ maxWidth: '900px', margin: '0 auto' }}>
+        <div style={{ width: '100%' }}>
           <div
             style={{
               display: 'inline-flex',
@@ -222,7 +223,7 @@ export const PodcastsPage: React.FC = () => {
         </div>
       </div>
 
-      <div style={{ maxWidth: '1180px', margin: '0 auto', padding: '2rem 1rem' }}>
+      <div style={{ width: '100%', padding: '1.75rem 0' }}>
         {/* Featured Episode Banner */}
         {featuredEpisode && (
           <div
@@ -558,7 +559,7 @@ export const PodcastsPage: React.FC = () => {
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
               gap: '1.25rem',
             }}
           >

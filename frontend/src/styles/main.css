@@ -63,10 +63,10 @@ a:hover {
 
 .main-content {
   flex: 1;
-  padding: 2rem 1.5rem;
+  padding: 2rem clamp(1rem, 2.5vw, 2.5rem);
   padding-top: calc(68px + 1.5rem);
-  max-width: 1200px;
-  margin: 0 auto;
+  max-width: 100%;
+  margin: 0;
   width: 100%;
 }
 
@@ -692,20 +692,29 @@ textarea.form-control {
 /* Responsive Grid systems */
 .grid-2 {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.5rem;
 }
 
 .grid-3 {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1.5rem;
 }
 
 .grid-4 {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1.25rem;
+}
+
+@media (min-width: 769px) {
+  .grid-3.grid-items-1 {
+    grid-template-columns: 1fr;
+  }
+  .grid-3.grid-items-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* Card media actions responsive grid */
@@ -725,11 +734,11 @@ textarea.form-control {
 /* Comprehensive Mobile & Tablet Responsive Rules */
 @media (max-width: 992px) {
   .grid-3 {
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.25rem;
   }
   .grid-4 {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.25rem;
   }
 }

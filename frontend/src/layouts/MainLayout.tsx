@@ -6,21 +6,15 @@ import { GlobalAudioPlayerBar } from '../components/GlobalAudioPlayerBar';
 
 export const MainLayout: React.FC = () => {
   const location = useLocation();
-
-  // Expand to full-width fluid layout for Admin, Donor, and Beneficiary panels
-  const isFluidRoute = 
-    location.pathname.startsWith('/admin') ||
-    location.pathname.startsWith('/donor-dashboard') ||
-    location.pathname.startsWith('/my-donations') ||
-    location.pathname.startsWith('/my-requests') ||
-    location.pathname.startsWith('/request-aid') ||
-    location.pathname.startsWith('/initiatives');
+  const isAuthRoute =
+    location.pathname.startsWith('/login') ||
+    location.pathname.startsWith('/register');
 
   return (
     <div className="app-container">
       <Navbar />
       <main
-        className={`main-content ${isFluidRoute ? 'main-content-fluid' : ''}`}
+        className={`main-content ${!isAuthRoute ? 'main-content-fluid' : ''}`}
       >
         <Outlet />
       </main>

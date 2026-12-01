@@ -325,7 +325,9 @@ export const AssistanceBrowsePage: React.FC = () => {
           </p>
         </div>
       ) : (
-        <div className="grid-3">
+        <div
+          className={`grid-3 ${filteredRequests.length === 1 ? 'grid-items-1' : filteredRequests.length === 2 ? 'grid-items-2' : ''}`}
+        >
           {filteredRequests.map((item) => {
             const pct = Math.min(100, Math.round(((item.raisedAmount || 0) / item.targetAmount) * 100));
             const isFulfilled = item.status === 'FULFILLED' || pct >= 100;

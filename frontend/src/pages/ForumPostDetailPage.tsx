@@ -222,7 +222,7 @@ export const ForumPostDetailPage: React.FC = () => {
         </div>
       )}
 
-      <div style={{ maxWidth: '880px', margin: '0 auto' }}>
+      <div style={{ width: '100%' }}>
         {/* Back Link */}
         <button
           onClick={() => navigate('/community')}

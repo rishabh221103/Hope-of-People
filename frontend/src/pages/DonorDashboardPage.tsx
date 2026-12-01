@@ -361,7 +361,9 @@ export const DonorDashboardPage: React.FC = () => {
               </p>
             </div>
           ) : (
-            <div className="grid-3">
+            <div
+              className={`grid-3 ${filteredInitiatives.length === 1 ? 'grid-items-1' : filteredInitiatives.length === 2 ? 'grid-items-2' : ''}`}
+            >
               {filteredInitiatives.map((item) => {
                 const raised = item.raisedAmount || 0;
                 const pct = Math.min(100, Math.round((raised / item.targetAmount) * 100));

@@ -81,7 +81,7 @@ export const ProfilePage: React.FC = () => {
   }
 
   return (
-    <div style={{ maxWidth: '900px', margin: '1rem auto' }}>
+    <div style={{ width: '100%', margin: '0' }}>
       <div style={{ marginBottom: '2rem' }}>
         <h1 style={{ fontSize: '2rem', fontWeight: 700 }}>Account & Profile</h1>
         <p style={{ color: 'var(--text-muted)' }}>Manage your personal details and security credentials</p>

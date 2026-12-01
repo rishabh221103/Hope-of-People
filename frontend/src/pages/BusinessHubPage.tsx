@@ -211,7 +211,7 @@ export const BusinessHubPage: React.FC = () => {
   });
 
   return (
-    <div className="page-container" style={{ maxWidth: '1200px', margin: '0 auto', padding: '2rem 1rem' }}>
+    <div className="page-container" style={{ width: '100%', padding: '0 0 3rem' }}>
       {/* Hero Banner */}
       <div
         style={{
@@ -462,7 +462,7 @@ export const BusinessHubPage: React.FC = () => {
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(350px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))',
                 gap: '1.75rem',
               }}
             >
@@ -646,7 +646,7 @@ export const BusinessHubPage: React.FC = () => {
 
       {/* TAB 2: CREATE A VENTURE FORM */}
       {activeTab === 'create' && (
-        <div style={{ maxWidth: '780px', margin: '0 auto', backgroundColor: '#ffffff', borderRadius: '16px', padding: '2rem', border: '1px solid #e2e8f0', boxShadow: '0 4px 16px rgba(0,0,0,0.04)' }}>
+        <div style={{ width: '100%', backgroundColor: '#ffffff', borderRadius: '16px', padding: '2rem', border: '1px solid #e2e8f0', boxShadow: '0 4px 16px rgba(0,0,0,0.04)' }}>
           <div style={{ marginBottom: '1.75rem', borderBottom: '1px solid #f1f5f9', paddingBottom: '1rem' }}>
             <h2 style={{ fontSize: '1.5rem', fontWeight: 800, margin: '0 0 0.35rem 0', color: '#0f172a' }}>
               Apply for a Micro-Grant / Launch Your Enterprise

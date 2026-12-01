@@ -99,7 +99,7 @@ export const NetworkPage: React.FC = () => {
   };
 
   return (
-    <div className="page-container" style={{ maxWidth: '1100px', margin: '0 auto', padding: '2rem 1rem' }}>
+    <div className="page-container" style={{ width: '100%', padding: '0 0 3rem' }}>
       {/* Header Banner */}
       <div
         style={{
@@ -323,7 +323,7 @@ export const NetworkPage: React.FC = () => {
                 <div
                   style={{
                     display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fill, minmax(310px, 1fr))',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))',
                     gap: '1.25rem',
                   }}
                 >
@@ -455,7 +455,7 @@ export const NetworkPage: React.FC = () => {
                     No incoming connection requests at this time.
                   </div>
                 ) : (
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '1rem' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1rem' }}>
                     {incomingRequests.map((req) => (
                       <div
                         key={req.id}
@@ -544,7 +544,7 @@ export const NetworkPage: React.FC = () => {
                     You have no pending outgoing requests.
                   </div>
                 ) : (
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '1rem' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1rem' }}>
                     {outgoingRequests.map((req) => (
                       <div
                         key={req.id}
@@ -613,7 +613,7 @@ export const NetworkPage: React.FC = () => {
                 <div
                   style={{
                     display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
                     gap: '1.25rem',
                   }}
                 >

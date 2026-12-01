@@ -154,7 +154,7 @@ export const MessagesPage: React.FC = () => {
   );
 
   return (
-    <div className="page-container" style={{ maxWidth: '1180px', margin: '0 auto', padding: '1.5rem 1rem' }}>
+    <div className="page-container" style={{ width: '100%', padding: '0 0 2rem' }}>
       {/* Top Banner */}
       <div
         style={{

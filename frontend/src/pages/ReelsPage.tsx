@@ -498,7 +498,7 @@ export const ReelsPage: React.FC = () => {
       {/* Top Header Row (Brand & Slogan - Upload Button moved to Right Actions Panel) */}
       <div style={{
         width: '100%',
-        maxWidth: '1240px',
+        maxWidth: '100%',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'flex-start',
@@ -536,7 +536,7 @@ export const ReelsPage: React.FC = () => {
         justifyContent: 'space-between',
         gap: '2.5rem',
         width: '100%',
-        maxWidth: '1240px',
+        maxWidth: '100%',
         marginTop: '0.25rem',
       }}>
         {/* Left Side: Vertical Categories Panel */}

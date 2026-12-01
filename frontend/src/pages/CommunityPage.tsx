@@ -167,10 +167,11 @@ export const CommunityPage: React.FC = () => {
           color: '#ffffff',
           padding: '3rem 1.5rem',
           textAlign: 'center',
+          borderRadius: '18px',
           boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)',
         }}
       >
-        <div style={{ maxWidth: '900px', margin: '0 auto' }}>
+        <div style={{ width: '100%' }}>
           <div
             style={{
               display: 'inline-flex',
@@ -224,7 +225,7 @@ export const CommunityPage: React.FC = () => {
         </div>
       </div>
 
-      <div style={{ maxWidth: '1180px', margin: '0 auto', padding: '2rem 1rem' }}>
+      <div style={{ width: '100%', padding: '1.75rem 0' }}>
         {/* Category Pills Navigation */}
         <div
           style={{

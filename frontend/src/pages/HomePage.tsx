@@ -162,7 +162,9 @@ export const HomePage: React.FC = () => {
             </Link>
           </div>
         ) : (
-          <div className="grid-3">
+          <div
+            className={`grid-3 ${initiatives.length === 1 ? 'grid-items-1' : initiatives.length === 2 ? 'grid-items-2' : ''}`}
+          >
             {initiatives.map((item) => {
               const pct = Math.min(100, Math.round(((item.raisedAmount || 0) / item.targetAmount) * 100));
               const coverImg = getInitiativeCoverUrl(item);

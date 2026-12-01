@@ -105,8 +105,8 @@ export const NotificationsPage: React.FC = () => {
   const unreadCount = notifications.filter((n) => !n.isRead).length;
 
   return (
-    <div style={{ minHeight: '80vh', backgroundColor: '#f8fafc', padding: '2rem 1rem' }}>
-      <div style={{ maxWidth: '800px', margin: '0 auto' }}>
+    <div style={{ minHeight: '80vh', backgroundColor: '#f8fafc', padding: '0 0 3rem', width: '100%' }}>
+      <div style={{ width: '100%' }}>
         {/* Page Header */}
         <div
           style={{

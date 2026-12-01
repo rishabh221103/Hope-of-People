@@ -163,8 +163,8 @@ export const SearchPage: React.FC = () => {
   };
 
   return (
-    <div style={{ backgroundColor: '#f8fafc', minHeight: 'calc(100vh - 70px)', padding: '2rem 1rem 4rem' }}>
-      <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
+    <div style={{ backgroundColor: '#f8fafc', minHeight: 'calc(100vh - 70px)', padding: '0 0 3rem', width: '100%' }}>
+      <div style={{ width: '100%' }}>
         
         {/* Header / Search Hero */}
         <div style={{ textAlign: 'center', marginBottom: '2rem' }}>

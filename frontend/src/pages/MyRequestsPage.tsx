@@ -139,7 +139,9 @@ export const MyRequestsPage: React.FC = () => {
             </button>
           </div>
         ) : (
-          <div className="grid-3">
+          <div
+            className={`grid-3 ${myStories.length === 1 ? 'grid-items-1' : myStories.length === 2 ? 'grid-items-2' : ''}`}
+          >
             {myStories.map((story) => {
               const isLive = story.secondsRemaining > 0 && story.status !== 'EXPIRED';
               const pct = Math.min(100, Math.round(((story.raisedAmount || 0) / story.targetAmount) * 100));
