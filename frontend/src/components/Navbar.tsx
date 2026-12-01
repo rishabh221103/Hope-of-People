@@ -236,7 +236,7 @@ export const Navbar: React.FC = () => {
                 to="/admin"
                 className={`nav-link ${isActive('/admin') ? 'active' : ''}`}
                 style={{
-                  color: isActive('/admin') ? '#e11d48' : '#475569',
+                  color: '#000000',
                   fontWeight: 700,
                   fontSize: '0.9rem',
                   display: 'inline-flex',
@@ -249,7 +249,7 @@ export const Navbar: React.FC = () => {
                   transition: 'all 0.15s ease',
                 }}
               >
-                <Shield size={16} />
+                <Shield size={16} color="#e11d48" />
                 <span>Admin Dashboard</span>
               </Link>
 
@@ -362,7 +362,7 @@ export const Navbar: React.FC = () => {
               to="/admin"
               className={`nav-link ${isActive('/admin') ? 'active' : ''}`}
               onClick={() => setMobileMenuOpen(false)}
-              style={{ color: '#0f172a', display: 'flex', alignItems: 'center', gap: '0.6rem' }}
+              style={{ color: '#000000', display: 'flex', alignItems: 'center', gap: '0.6rem' }}
             >
               <Shield size={18} color="#e11d48" />
               <span>Admin Dashboard</span>
