@@ -76,7 +76,7 @@ export const ReelsPage: React.FC = () => {
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [deleteSuccessMsg, setDeleteSuccessMsg] = useState<string | null>(null);
 
-  const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
   const activeReelIdRef = useRef<number | null>(null);
   const hlsRef = useRef<Hls | null>(null);
 
@@ -152,21 +152,16 @@ export const ReelsPage: React.FC = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [currentIndex, reels.length, isCreateOpen, donationRequest, isCommentsOpen, reportModalReelId, isPlaying]);
 
-  // Cleanup HLS on unmount
-  useEffect(() => {
-    return () => {
-      if (hlsRef.current) {
-        hlsRef.current.destroy();
-        hlsRef.current = null;
-      }
-    };
-  }, []);
+  const currentReel = reels[currentIndex];
+  const activeReelId = currentReel?.id;
+  const activeVideoUrl = currentReel?.videoUrl;
 
-  // Video playback
+  // Video playback: only re-initialize when switching to a different reel or stream URL (never on like/comment/play-pause updates)
   useEffect(() => {
-    const activeReel = reels[currentIndex];
-    const vid = videoRefs.current[currentIndex];
-    if (!activeReel || !vid) return;
+    const vid = videoRef.current;
+    if (loading || !activeReelId || !activeVideoUrl || !vid) return;
+
+    let cancelled = false;
 
     // Destroy existing HLS instance when switching reels
     if (hlsRef.current) {
@@ -174,8 +169,32 @@ export const ReelsPage: React.FC = () => {
       hlsRef.current = null;
     }
 
-    const url = activeReel.videoUrl;
-    const isHls = url && (url.includes('.m3u8') || url.endsWith('.m3u8'));
+    setVideoProgress(0);
+
+    const url = activeVideoUrl;
+    const isHls = url.includes('.m3u8') || url.endsWith('.m3u8');
+
+    const startPlayback = () => {
+      if (cancelled) return;
+      if (activeReelIdRef.current !== activeReelId) {
+        activeReelIdRef.current = activeReelId;
+        vid.currentTime = 0;
+        vid.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false));
+        reelService.incrementView(activeReelId).catch(() => {});
+      }
+    };
+
+    const setVideoSrcIfChanged = () => {
+      let resolvedTarget = url;
+      try {
+        resolvedTarget = new URL(url, window.location.href).href;
+      } catch {
+        // keep original url
+      }
+      if (vid.src !== resolvedTarget) {
+        vid.src = url;
+      }
+    };
 
     if (isHls) {
       if (Hls.isSupported()) {
@@ -185,16 +204,7 @@ export const ReelsPage: React.FC = () => {
         });
         hls.loadSource(url);
         hls.attachMedia(vid);
-        hls.on(Hls.Events.MANIFEST_PARSED, () => {
-          if (activeReelIdRef.current !== activeReel.id) {
-            activeReelIdRef.current = activeReel.id;
-            vid.currentTime = 0;
-            vid.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false));
-            reelService.incrementView(activeReel.id).catch(() => {});
-          } else if (isPlaying) {
-            vid.play().catch(() => {});
-          }
-        });
+        hls.on(Hls.Events.MANIFEST_PARSED, startPlayback);
         hls.on(Hls.Events.ERROR, (_event, data) => {
           if (data.fatal) {
             console.error('HLS stream error:', data.type, data.details);
@@ -214,31 +224,24 @@ export const ReelsPage: React.FC = () => {
         hlsRef.current = hls;
       } else if (vid.canPlayType('application/vnd.apple.mpegurl')) {
         // Native Safari HLS
-        vid.src = url;
-        if (activeReelIdRef.current !== activeReel.id) {
-          activeReelIdRef.current = activeReel.id;
-          vid.currentTime = 0;
-          vid.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false));
-          reelService.incrementView(activeReel.id).catch(() => {});
-        } else if (isPlaying) {
-          vid.play().catch(() => {});
-        }
+        setVideoSrcIfChanged();
+        startPlayback();
       }
-    } else if (url) {
+    } else {
       // Local signed stream or direct MP4
-      if (vid.src !== url) {
-        vid.src = url;
-      }
-      if (activeReelIdRef.current !== activeReel.id) {
-        activeReelIdRef.current = activeReel.id;
-        vid.currentTime = 0;
-        vid.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false));
-        reelService.incrementView(activeReel.id).catch(() => {});
-      } else if (vid.paused && isPlaying) {
-        vid.play().catch(() => {});
-      }
+      setVideoSrcIfChanged();
+      startPlayback();
     }
-  }, [currentIndex, reels, isPlaying]);
+
+    return () => {
+      cancelled = true;
+      activeReelIdRef.current = null;
+      if (hlsRef.current) {
+        hlsRef.current.destroy();
+        hlsRef.current = null;
+      }
+    };
+  }, [loading, activeReelId, activeVideoUrl, currentIndex]);
 
   const goToNext = () => {
     if (currentIndex < reels.length - 1) {
@@ -253,9 +256,9 @@ export const ReelsPage: React.FC = () => {
   };
 
   const togglePlayPause = () => {
-    const currentVideo = videoRefs.current[currentIndex];
+    const currentVideo = videoRef.current;
     if (!currentVideo) return;
-    if (isPlaying) {
+    if (!currentVideo.paused) {
       currentVideo.pause();
       setIsPlaying(false);
     } else {
@@ -452,8 +455,6 @@ export const ReelsPage: React.FC = () => {
     }
     setIsCreateOpen(true);
   };
-
-  const currentReel = reels[currentIndex];
 
   if (loading) {
     return (
@@ -705,7 +706,8 @@ export const ReelsPage: React.FC = () => {
           }}>
             {/* Active Video Player */}
             <video
-              ref={(el) => (videoRefs.current[currentIndex] = el)}
+              key={currentReel?.id}
+              ref={videoRef}
               src={currentReel?.videoUrl?.includes('.m3u8') ? undefined : currentReel?.videoUrl}
               poster={currentReel?.thumbnailUrl}
               style={{
@@ -719,6 +721,8 @@ export const ReelsPage: React.FC = () => {
               loop
               muted={isMuted}
               onClick={togglePlayPause}
+              onPlay={() => setIsPlaying(true)}
+              onPause={() => setIsPlaying(false)}
               onTimeUpdate={handleTimeUpdate}
             />
 
