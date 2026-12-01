@@ -1236,7 +1236,7 @@ const AdminDashboardContent: React.FC = () => {
                     borderRadius: '8px',
                     padding: '0.4rem 0.7rem',
                     fontSize: '0.78rem',
-                    fontWeight: 700,
+                    fontWeight: 400,
                   }}>
                     Showing {filteredUsers.length} of {users.length} {users.length === 1 ? 'user' : 'users'}
                   </span>
@@ -1309,7 +1309,7 @@ const AdminDashboardContent: React.FC = () => {
                                     padding: '0.15rem 0.5rem',
                                     borderRadius: '4px',
                                     fontSize: '0.72rem',
-                                    fontWeight: 700,
+                                    fontWeight: 400,
                                   }}
                                 >
                                   {r.replace('ROLE_', '')}
@@ -1324,7 +1324,7 @@ const AdminDashboardContent: React.FC = () => {
                               padding: '0.2rem 0.6rem',
                               borderRadius: '6px',
                               fontSize: '0.75rem',
-                              fontWeight: 700,
+                              fontWeight: 400,
                             }}>
                               {u.status}
                             </span>
@@ -1339,7 +1339,7 @@ const AdminDashboardContent: React.FC = () => {
                                 borderRadius: '6px',
                                 padding: '0.35rem 0.8rem',
                                 fontSize: '0.78rem',
-                                fontWeight: 700,
+                                fontWeight: 400,
                                 cursor: 'pointer',
                                 transition: 'all 0.15s ease',
                               }}
