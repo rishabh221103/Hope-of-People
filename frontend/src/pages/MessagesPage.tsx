@@ -15,8 +15,10 @@ import {
   Loader2,
   ArrowLeft,
 } from 'lucide-react';
+import { useDialog } from '../context/DialogContext';
 
 export const MessagesPage: React.FC = () => {
+  const { showAlert } = useDialog();
   const [searchParams, setSearchParams] = useSearchParams();
   const initialUserIdParam = searchParams.get('userId');
 
@@ -149,7 +151,11 @@ export const MessagesPage: React.FC = () => {
       // Refresh conversations list to update snippet
       loadConversations(true);
     } catch (err: any) {
-      alert(err.message || 'Failed to send message.');
+      await showAlert({
+        title: 'Message Failed',
+        message: err.message || 'Failed to send message.',
+        variant: 'danger',
+      });
     } finally {
       setSending(false);
     }

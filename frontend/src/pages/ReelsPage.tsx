@@ -22,6 +22,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useDialog } from '../context/DialogContext';
 import { useNavigate } from 'react-router-dom';
 import { reelService, ReelItem, feedItemToReelItem, ReelCommentItem } from '../services/reelService';
 import { assistanceService, AssistanceRequestItem } from '../services/assistanceService';
@@ -40,6 +41,7 @@ const CATEGORIES = [
 
 export const ReelsPage: React.FC = () => {
   const { isAuthenticated, user, hasRole } = useAuth();
+  const { showAlert, showConfirm } = useDialog();
   const navigate = useNavigate();
 
   const [reels, setReels] = useState<ReelItem[]>([]);
@@ -275,7 +277,14 @@ export const ReelsPage: React.FC = () => {
 
   const handleLike = async (reel: ReelItem) => {
     if (!isAuthenticated) {
-      if (confirm('Please log in to like this reel. Go to login page?')) {
+      const goToLogin = await showConfirm({
+        title: 'Sign In Required',
+        message: 'Please log in to like this reel. Would you like to go to the login page?',
+        confirmText: 'Go to Login',
+        cancelText: 'Stay Here',
+        variant: 'primary',
+      });
+      if (goToLogin) {
         navigate('/login');
       }
       return;
@@ -352,7 +361,14 @@ export const ReelsPage: React.FC = () => {
     e.preventDefault();
     if (!newCommentText.trim() || !currentReel) return;
     if (!isAuthenticated) {
-      if (confirm('Please log in to comment. Go to login page?')) {
+      const goToLogin = await showConfirm({
+        title: 'Sign In Required',
+        message: 'Please log in to comment on this reel. Would you like to go to the login page?',
+        confirmText: 'Go to Login',
+        cancelText: 'Stay Here',
+        variant: 'primary',
+      });
+      if (goToLogin) {
         navigate('/login');
       }
       return;
@@ -386,7 +402,11 @@ export const ReelsPage: React.FC = () => {
         setReportReason('');
       }, 1500);
     } catch (err: any) {
-      alert(err?.message || 'Failed to submit report.');
+      await showAlert({
+        title: 'Report Failed',
+        message: err?.message || 'Failed to submit report.',
+        variant: 'danger',
+      });
     }
   };
 
@@ -446,9 +466,16 @@ export const ReelsPage: React.FC = () => {
     }
   };
 
-  const handleUploadClick = () => {
+  const handleUploadClick = async () => {
     if (!isAuthenticated) {
-      if (confirm('You must be logged in to upload an impact reel. Go to Login?')) {
+      const goToLogin = await showConfirm({
+        title: 'Sign In Required',
+        message: 'You must be logged in to upload an impact reel. Would you like to go to the login page?',
+        confirmText: 'Go to Login',
+        cancelText: 'Stay Here',
+        variant: 'primary',
+      });
+      if (goToLogin) {
         navigate('/login');
       }
       return;
@@ -1631,9 +1658,14 @@ export const ReelsPage: React.FC = () => {
         <DonationModal
           request={donationRequest}
           onClose={() => setDonationRequest(null)}
-          onSuccess={() => {
-            alert('Thank you for supporting this cause!');
+          onSuccess={async () => {
             setDonationRequest(null);
+            await showAlert({
+              title: 'Donation Successful',
+              message: 'Thank you for supporting this cause! Your contribution helps make an immediate impact.',
+              confirmText: 'Done',
+              variant: 'success',
+            });
           }}
         />
       )}

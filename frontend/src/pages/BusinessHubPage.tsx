@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { useDialog } from '../context/DialogContext';
 import { useNavigate } from 'react-router-dom';
 import {
   businessService,
@@ -34,6 +35,7 @@ const INDUSTRIES = [
 
 export const BusinessHubPage: React.FC = () => {
   const { user, isAuthenticated } = useAuth();
+  const { showAlert } = useDialog();
   const navigate = useNavigate();
 
   const [activeTab, setActiveTab] = useState<'browse' | 'create' | 'my'>('browse');
@@ -117,7 +119,11 @@ export const BusinessHubPage: React.FC = () => {
       setIsMentorOffer(false);
       await loadData();
     } catch (err: any) {
-      alert(err.message || 'Funding failed. Please try again.');
+      await showAlert({
+        title: 'Funding Failed',
+        message: err.message || 'Funding failed. Please try again.',
+        variant: 'danger',
+      });
     } finally {
       setFundingLoading(false);
     }
@@ -146,7 +152,11 @@ export const BusinessHubPage: React.FC = () => {
       setNewMilestoneDesc('');
       await loadData();
     } catch (err: any) {
-      alert(err.message || 'Failed to add milestone.');
+      await showAlert({
+        title: 'Could Not Add Milestone',
+        message: err.message || 'Failed to add milestone.',
+        variant: 'danger',
+      });
     } finally {
       setMilestoneSubmitting(false);
     }
@@ -164,7 +174,11 @@ export const BusinessHubPage: React.FC = () => {
       });
       await loadData();
     } catch (err: any) {
-      alert(err.message || 'Failed to complete milestone.');
+      await showAlert({
+        title: 'Milestone Update Failed',
+        message: err.message || 'Failed to complete milestone.',
+        variant: 'danger',
+      });
     }
   };
 
@@ -195,7 +209,11 @@ export const BusinessHubPage: React.FC = () => {
       setActiveTab('browse');
       await loadData();
     } catch (err: any) {
-      alert(err.message || 'Failed to submit proposal.');
+      await showAlert({
+        title: 'Submission Failed',
+        message: err.message || 'Failed to submit proposal.',
+        variant: 'danger',
+      });
     } finally {
       setCreateSubmitting(false);
     }

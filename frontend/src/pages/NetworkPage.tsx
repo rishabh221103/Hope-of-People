@@ -17,8 +17,10 @@ import {
   Loader2,
   RefreshCw,
 } from 'lucide-react';
+import { useDialog } from '../context/DialogContext';
 
 export const NetworkPage: React.FC = () => {
+  const { showConfirm } = useDialog();
 
   const [activeTab, setActiveTab] = useState<'connections' | 'requests' | 'discover'>('connections');
   const [connections, setConnections] = useState<ConnectedUser[]>([]);
@@ -71,7 +73,14 @@ export const NetworkPage: React.FC = () => {
   };
 
   const handleReject = async (req: ConnectionResponse) => {
-    if (!window.confirm(`Decline connection request from ${req.requesterName}?`)) return;
+    const confirmed = await showConfirm({
+      title: 'Decline Connection Request',
+      message: `Decline connection request from ${req.requesterName}?`,
+      confirmText: 'Decline Request',
+      cancelText: 'Keep Pending',
+      variant: 'danger',
+    });
+    if (!confirmed) return;
     setActionLoadingId(req.id);
     try {
       await connectionService.rejectRequest(req.id);
@@ -85,7 +94,14 @@ export const NetworkPage: React.FC = () => {
   };
 
   const handleDisconnect = async (conn: ConnectedUser) => {
-    if (!window.confirm(`Remove connection with ${conn.fullName}?`)) return;
+    const confirmed = await showConfirm({
+      title: 'Remove Connection',
+      message: `Remove connection with ${conn.fullName}?`,
+      confirmText: 'Remove Connection',
+      cancelText: 'Cancel',
+      variant: 'danger',
+    });
+    if (!confirmed) return;
     setActionLoadingId(conn.connectionId);
     try {
       await connectionService.disconnect(conn.connectionId);

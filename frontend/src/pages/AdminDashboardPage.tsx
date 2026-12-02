@@ -4,6 +4,7 @@ import { AssistanceRequestItem } from '../services/assistanceService';
 import { UserProfile } from '../services/userService';
 import { reelService, ReelFeedItem } from '../services/reelService';
 import { podcastService, PodcastItem } from '../services/podcastService';
+import { useDialog } from '../context/DialogContext';
 import { 
   Shield, 
   CheckCircle, 
@@ -91,6 +92,7 @@ class AdminErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBounda
 }
 
 const AdminDashboardContent: React.FC = () => {
+  const { showConfirm, showPrompt } = useDialog();
   const [metrics, setMetrics] = useState<AdminMetrics | null>(null);
   const [queue, setQueue] = useState<AssistanceRequestItem[]>([]);
   const [users, setUsers] = useState<UserProfile[]>([]);
@@ -247,7 +249,15 @@ const AdminDashboardContent: React.FC = () => {
   };
 
   const handleRejectReel = async (id: number) => {
-    const reason = prompt('Please enter a rejection reason (e.g. Dignity violation, Unverified content):');
+    const reason = await showPrompt({
+      title: `Reject Video Reel #${id}`,
+      message: 'Please enter a rejection reason (e.g., dignity violation or unverified content):',
+      placeholder: 'Enter rejection reason...',
+      confirmText: 'Reject Reel',
+      cancelText: 'Cancel',
+      required: true,
+      variant: 'danger',
+    });
     if (!reason || !reason.trim()) return;
 
     try {
@@ -282,7 +292,14 @@ const AdminDashboardContent: React.FC = () => {
   };
 
   const handleDeletePodcast = async (id: number) => {
-    if (!confirm(`Are you sure you want to delete Podcast episode #${id}?`)) return;
+    const confirmed = await showConfirm({
+      title: 'Delete Podcast Episode',
+      message: `Are you sure you want to delete Podcast episode #${id}? This action cannot be undone.`,
+      confirmText: 'Delete Episode',
+      cancelText: 'Cancel',
+      variant: 'danger',
+    });
+    if (!confirmed) return;
     try {
       const token = localStorage.getItem('hop_token');
       const res = await fetch(`/api/v1/podcasts/${id}`, {

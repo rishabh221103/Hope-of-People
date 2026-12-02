@@ -15,6 +15,7 @@ import {
   Filter
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useDialog } from '../context/DialogContext';
 import { useAudioPlayer } from '../context/AudioPlayerContext';
 import { podcastService, PodcastItem } from '../services/podcastService';
 import { CreatePodcastModal } from '../components/CreatePodcastModal';
@@ -23,6 +24,7 @@ import { AssistanceRequestItem, assistanceService } from '../services/assistance
 
 export const PodcastsPage: React.FC = () => {
   const { user, isAuthenticated, hasRole } = useAuth();
+  const { showConfirm } = useDialog();
   const navigate = useNavigate();
   const { currentTrack, isPlaying, playTrack } = useAudioPlayer();
 
@@ -98,7 +100,14 @@ export const PodcastsPage: React.FC = () => {
 
   const handleDeletePodcast = async (e: React.MouseEvent, podcastId: number) => {
     e.stopPropagation();
-    if (!window.confirm('Are you sure you want to delete this podcast episode?')) return;
+    const confirmed = await showConfirm({
+      title: 'Delete Podcast Episode',
+      message: 'Are you sure you want to delete this podcast episode?',
+      confirmText: 'Delete Episode',
+      cancelText: 'Cancel',
+      variant: 'danger',
+    });
+    if (!confirmed) return;
 
     try {
       await podcastService.deletePodcast(podcastId);

@@ -15,6 +15,7 @@ import {
   HeartHandshake
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useDialog } from '../context/DialogContext';
 import { forumService, ForumPost, ForumReply } from '../services/forumService';
 import { assistanceService, AssistanceRequestItem } from '../services/assistanceService';
 import { DonationModal } from '../components/DonationModal';
@@ -23,6 +24,7 @@ export const ForumPostDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { user, isAuthenticated, hasRole } = useAuth();
+  const { showConfirm } = useDialog();
 
   const [post, setPost] = useState<ForumPost | null>(null);
   const [replies, setReplies] = useState<ForumReply[]>([]);
@@ -127,7 +129,14 @@ export const ForumPostDetailPage: React.FC = () => {
   };
 
   const handleDeleteReply = async (replyId: number) => {
-    if (!window.confirm('Are you sure you want to delete this reply?')) return;
+    const confirmed = await showConfirm({
+      title: 'Delete Reply',
+      message: 'Are you sure you want to delete this reply?',
+      confirmText: 'Delete',
+      cancelText: 'Cancel',
+      variant: 'danger',
+    });
+    if (!confirmed) return;
     try {
       await forumService.deleteReply(replyId);
       setReplies((prev) => prev.filter((r) => r.id !== replyId));
@@ -142,7 +151,15 @@ export const ForumPostDetailPage: React.FC = () => {
   };
 
   const handleDeletePost = async () => {
-    if (!post || !window.confirm('Are you sure you want to delete this discussion thread? This cannot be undone.')) return;
+    if (!post) return;
+    const confirmed = await showConfirm({
+      title: 'Delete Discussion Thread',
+      message: 'Are you sure you want to delete this discussion thread? This cannot be undone.',
+      confirmText: 'Delete Discussion',
+      cancelText: 'Cancel',
+      variant: 'danger',
+    });
+    if (!confirmed) return;
     try {
       await forumService.deletePost(post.id);
       navigate('/community');

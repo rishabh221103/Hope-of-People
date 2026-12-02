@@ -6,8 +6,10 @@ import { storyService, StoryItem } from '../services/storyService';
 import { PlusCircle, FileText, Upload, Clock, Shield } from 'lucide-react';
 import { isImageDocument } from '../utils/mediaUtils';
 import { CreateStoryModal } from '../components/CreateStoryModal';
+import { useDialog } from '../context/DialogContext';
 
 export const MyRequestsPage: React.FC = () => {
+  const { showAlert } = useDialog();
   const [requests, setRequests] = useState<AssistanceRequestItem[]>([]);
   const [myStories, setMyStories] = useState<StoryItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -42,7 +44,11 @@ export const MyRequestsPage: React.FC = () => {
       loadMyRequests();
       setTimeout(() => setUploadMessage(null), 4000);
     } catch (err: any) {
-      alert(`Upload error: ${err?.message || 'Could not upload file'}`);
+      await showAlert({
+        title: 'Document Upload Error',
+        message: err?.message || 'Could not upload file',
+        variant: 'danger',
+      });
     }
   };
 

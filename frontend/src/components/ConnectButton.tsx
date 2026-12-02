@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { useDialog } from '../context/DialogContext';
 import { useNavigate } from 'react-router-dom';
 import { connectionService, ConnectionStatusResponse } from '../services/connectionService';
 import { UserPlus, Check, Clock, UserCheck, Loader2 } from 'lucide-react';
@@ -24,6 +25,7 @@ export const ConnectButton: React.FC<ConnectButtonProps> = ({
   onStatusChange,
 }) => {
   const { user, isAuthenticated } = useAuth();
+  const { showAlert } = useDialog();
   const navigate = useNavigate();
 
   const [status, setStatus] = useState<ConnectionStatusResponse['status']>(initialStatus || 'NONE');
@@ -100,7 +102,11 @@ export const ConnectButton: React.FC<ConnectButtonProps> = ({
       }
     } catch (err: any) {
       console.error('Failed to update connection status', err);
-      alert(err.message || 'Action failed. Please try again.');
+      await showAlert({
+        title: 'Connection Error',
+        message: err.message || 'Action failed. Please try again.',
+        variant: 'danger',
+      });
     } finally {
       setActionInProgress(false);
     }
