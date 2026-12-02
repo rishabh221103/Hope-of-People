@@ -51,7 +51,7 @@ export const AboutPage: React.FC = () => {
           className="badge badge-active"
           style={{ fontSize: '0.85rem', padding: '0.4rem 1.15rem', marginBottom: '1rem', display: 'inline-block' }}
         >
-          Hands-On Platform • Hope Of People
+          HOP • Hope of People
         </span>
 
         <h1

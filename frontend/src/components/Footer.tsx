@@ -15,7 +15,7 @@ export const Footer: React.FC = () => {
           </span>
         </div>
         <p style={{ fontWeight: 600, color: 'var(--text-main)', marginBottom: '0.25rem' }}>
-          Hands-On Platform (HOP) &copy; 2026
+          Hope of People (HOP) &copy; 2026
         </p>
         <p style={{ maxWidth: '580px', margin: '0 auto' }}>
           A transparent, auditable digital aid coordination system. Empowering communities with direct, verified support.
