@@ -383,7 +383,26 @@ a:hover {
   justify-content: space-between;
   gap: 2.5rem;
   width: 100%;
-  max-width: 1240px;
+  max-width: 100%;
+}
+
+.reels-card-frame {
+  position: relative;
+  aspect-ratio: 9 / 16;
+  height: min(82vh, 820px);
+  max-height: 820px;
+  min-height: 520px;
+  max-width: 100%;
+  width: auto;
+  background-color: #000000;
+  border-radius: 32px;
+  border: 6px solid #0f172a;
+  overflow: hidden;
+  box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25), 0 0 0 1px rgba(0, 0, 0, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 .reels-category-sidebar {
@@ -420,16 +439,28 @@ a:hover {
     flex-direction: column;
     gap: 1.25rem;
   }
+  .reels-card-frame {
+    width: min(100%, 420px);
+    height: min(74dvh, 720px);
+    min-height: 400px;
+    border-radius: 24px;
+    border-width: 4px;
+  }
   .reels-category-sidebar {
     flex-direction: row;
     overflow-x: auto;
     width: 100%;
-    max-width: 520px;
+    max-width: 100%;
     padding-bottom: 0.5rem;
     scrollbar-width: none;
   }
+  .reels-category-sidebar button {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
   .reels-right-actions {
     flex-direction: row;
+    flex-wrap: wrap;
     justify-content: center;
     width: 100%;
     gap: 1rem;
@@ -642,12 +673,19 @@ textarea.form-control {
 }
 
 /* Tables */
-.table-container {
+.table-container,
+.table-responsive {
   width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--surface);
+}
+
+.table-responsive {
+  border: none;
+  background: transparent;
 }
 
 .table {
@@ -744,6 +782,23 @@ textarea.form-control {
   gap: 1.5rem;
 }
 
+.form-grid-2-1 {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 1rem;
+}
+
+.form-grid-1-2 {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 1rem;
+}
+
+.admin-decision-row {
+  display: flex;
+  gap: 1rem;
+}
+
 .grid-3 {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -825,9 +880,14 @@ textarea.form-control {
     display: inline-flex;
   }
 
-  .grid-2, .grid-3, .grid-4 {
-    grid-template-columns: 1fr;
+  .grid-2, .grid-3, .grid-4,
+  .form-grid-2-1, .form-grid-1-2 {
+    grid-template-columns: 1fr !important;
     gap: 1rem;
+  }
+
+  .admin-decision-row {
+    flex-direction: column;
   }
 
   /* Mobile Form Controls: 16px font prevents iOS auto-zoom */

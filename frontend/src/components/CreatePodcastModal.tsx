@@ -349,7 +349,7 @@ export const CreatePodcastModal: React.FC<CreatePodcastModalProps> = ({
           </div>
 
           {/* Host & Guest */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', marginBottom: '1rem' }}>
+          <div className="grid-2" style={{ gap: '0.75rem', marginBottom: '1rem' }}>
             <div>
               <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: '#334155', marginBottom: '0.35rem' }}>
                 Host Name *
@@ -392,7 +392,7 @@ export const CreatePodcastModal: React.FC<CreatePodcastModalProps> = ({
           </div>
 
           {/* Category & Duration */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', marginBottom: '1rem' }}>
+          <div className="grid-2" style={{ gap: '0.75rem', marginBottom: '1rem' }}>
             <div>
               <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, color: '#334155', marginBottom: '0.35rem' }}>
                 Category *

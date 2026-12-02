@@ -233,7 +233,7 @@ export const AssistanceRequestPage: React.FC = () => {
         </p>
       </div>
 
-      <div className="card" style={{ padding: '2.25rem' }}>
+      <div className="card" style={{ padding: 'clamp(1.25rem, 3.5vw, 2.25rem)' }}>
         {error && (
           <div className="alert alert-error">
             <AlertCircle size={18} />
@@ -394,7 +394,7 @@ export const AssistanceRequestPage: React.FC = () => {
               </div>
             )}
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '1rem' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))', gap: '1rem' }}>
               <div className="form-group" style={{ margin: 0 }}>
                 <label className="form-label" style={{ fontSize: '0.82rem', fontWeight: 600 }}>City</label>
                 <input

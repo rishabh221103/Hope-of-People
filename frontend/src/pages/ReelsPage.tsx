@@ -686,24 +686,7 @@ export const ReelsPage: React.FC = () => {
         </div>
       ) : (
         /* Vertical Reel Card (Enlarged 9:16 Fixed Aspect Ratio) */
-        <div style={{
-            position: 'relative',
-            aspectRatio: '9 / 16',
-            height: 'min(82vh, 820px)',
-            maxHeight: '820px',
-            minHeight: '520px',
-            maxWidth: '100%',
-            width: 'auto',
-            backgroundColor: '#000000',
-            borderRadius: '32px',
-            border: '6px solid #0f172a',
-            overflow: 'hidden',
-            boxShadow: '0 25px 50px -12px rgba(15, 23, 42, 0.25), 0 0 0 1px rgba(0, 0, 0, 0.08)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexShrink: 0,
-          }}>
+        <div className="reels-card-frame">
             {/* Active Video Player */}
             <video
               key={currentReel?.id}

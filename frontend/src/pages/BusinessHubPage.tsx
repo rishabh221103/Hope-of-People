@@ -217,7 +217,7 @@ export const BusinessHubPage: React.FC = () => {
         style={{
           background: 'linear-gradient(135deg, #1e293b 0%, #0f172a 50%, #1e3a8a 100%)',
           borderRadius: '20px',
-          padding: '3rem 2.5rem',
+          padding: 'clamp(1.5rem, 4vw, 3rem) clamp(1.25rem, 3.5vw, 2.5rem)',
           color: '#ffffff',
           marginBottom: '2.5rem',
           boxShadow: '0 15px 35px -10px rgba(15, 23, 42, 0.4)',
@@ -462,7 +462,7 @@ export const BusinessHubPage: React.FC = () => {
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 310px), 1fr))',
                 gap: '1.75rem',
               }}
             >
@@ -646,7 +646,7 @@ export const BusinessHubPage: React.FC = () => {
 
       {/* TAB 2: CREATE A VENTURE FORM */}
       {activeTab === 'create' && (
-        <div style={{ width: '100%', backgroundColor: '#ffffff', borderRadius: '16px', padding: '2rem', border: '1px solid #e2e8f0', boxShadow: '0 4px 16px rgba(0,0,0,0.04)' }}>
+        <div style={{ width: '100%', backgroundColor: '#ffffff', borderRadius: '16px', padding: 'clamp(1.25rem, 3vw, 2rem)', border: '1px solid #e2e8f0', boxShadow: '0 4px 16px rgba(0,0,0,0.04)' }}>
           <div style={{ marginBottom: '1.75rem', borderBottom: '1px solid #f1f5f9', paddingBottom: '1rem' }}>
             <h2 style={{ fontSize: '1.5rem', fontWeight: 800, margin: '0 0 0.35rem 0', color: '#0f172a' }}>
               Apply for a Micro-Grant / Launch Your Enterprise
@@ -657,7 +657,7 @@ export const BusinessHubPage: React.FC = () => {
           </div>
 
           <form onSubmit={handleCreateSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '1rem' }}>
+            <div className="form-grid-2-1">
               <div>
                 <label className="form-label" style={{ fontWeight: 700 }}>Business / Venture Name *</label>
                 <input
@@ -686,7 +686,7 @@ export const BusinessHubPage: React.FC = () => {
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+            <div className="grid-2" style={{ gap: '1rem' }}>
               <div>
                 <label className="form-label" style={{ fontWeight: 700 }}>Tagline / Catchphrase *</label>
                 <input
@@ -728,7 +728,7 @@ export const BusinessHubPage: React.FC = () => {
               </span>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '1rem' }}>
+            <div className="form-grid-1-2">
               <div>
                 <label className="form-label" style={{ fontWeight: 700 }}>Target Grant Budget ($) *</label>
                 <input
@@ -918,7 +918,7 @@ export const BusinessHubPage: React.FC = () => {
               {/* Preset Amounts */}
               <div>
                 <label className="form-label" style={{ fontWeight: 700 }}>Select Grant Contribution ($)</label>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '0.5rem', marginBottom: '0.65rem' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(72px, 1fr))', gap: '0.5rem', marginBottom: '0.65rem' }}>
                   {['25', '50', '100', '250'].map((amt) => (
                     <button
                       key={amt}

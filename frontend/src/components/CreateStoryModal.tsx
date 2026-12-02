@@ -217,7 +217,7 @@ export const CreateStoryModal: React.FC<Props> = ({ isOpen, onClose, onStoryCrea
             </div>
 
             {/* Category & Target Amount ($500 Max) */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+            <div className="grid-2" style={{ gap: '1rem' }}>
               <div>
                 <label style={{ display: 'block', fontWeight: 600, fontSize: '0.875rem', marginBottom: '0.35rem' }}>
                   Aid Category *
@@ -271,7 +271,7 @@ export const CreateStoryModal: React.FC<Props> = ({ isOpen, onClose, onStoryCrea
             </div>
 
             {/* Beneficiary Name & Location */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+            <div className="grid-2" style={{ gap: '1rem' }}>
               <div>
                 <label style={{ display: 'block', fontWeight: 600, fontSize: '0.875rem', marginBottom: '0.35rem' }}>
                   Patient / Beneficiary Name

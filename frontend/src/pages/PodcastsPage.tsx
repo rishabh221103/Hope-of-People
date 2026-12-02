@@ -293,7 +293,7 @@ export const PodcastsPage: React.FC = () => {
               </button>
             </div>
 
-            <div style={{ flex: 1, minWidth: '260px' }}>
+            <div style={{ flex: '1 1 220px', minWidth: 0 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.5rem' }}>
                 <span
                   style={{
@@ -424,7 +424,7 @@ export const PodcastsPage: React.FC = () => {
           }}
         >
           {/* Search Box */}
-          <form onSubmit={handleSearchSubmit} style={{ display: 'flex', alignItems: 'center', flex: '1 1 300px', maxWidth: '500px' }}>
+          <form onSubmit={handleSearchSubmit} style={{ display: 'flex', alignItems: 'center', flex: '1 1 240px', maxWidth: '500px', minWidth: 0 }}>
             <div style={{ position: 'relative', width: '100%' }}>
               <input
                 type="text"
@@ -559,7 +559,7 @@ export const PodcastsPage: React.FC = () => {
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 290px), 1fr))',
               gap: '1.25rem',
             }}
           >

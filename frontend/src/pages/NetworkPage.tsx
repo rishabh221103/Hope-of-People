@@ -323,7 +323,7 @@ export const NetworkPage: React.FC = () => {
                 <div
                   style={{
                     display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 290px), 1fr))',
                     gap: '1.25rem',
                   }}
                 >
@@ -455,7 +455,7 @@ export const NetworkPage: React.FC = () => {
                     No incoming connection requests at this time.
                   </div>
                 ) : (
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1rem' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 290px), 1fr))', gap: '1rem' }}>
                     {incomingRequests.map((req) => (
                       <div
                         key={req.id}
@@ -544,7 +544,7 @@ export const NetworkPage: React.FC = () => {
                     You have no pending outgoing requests.
                   </div>
                 ) : (
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1rem' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 290px), 1fr))', gap: '1rem' }}>
                     {outgoingRequests.map((req) => (
                       <div
                         key={req.id}
@@ -613,7 +613,7 @@ export const NetworkPage: React.FC = () => {
                 <div
                   style={{
                     display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
                     gap: '1.25rem',
                   }}
                 >

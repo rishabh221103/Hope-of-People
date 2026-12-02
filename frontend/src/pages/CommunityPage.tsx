@@ -299,7 +299,7 @@ export const CommunityPage: React.FC = () => {
           }}
         >
           {/* Search Box */}
-          <form onSubmit={handleSearchSubmit} style={{ display: 'flex', alignItems: 'center', flex: '1 1 300px', maxWidth: '500px' }}>
+          <form onSubmit={handleSearchSubmit} style={{ display: 'flex', alignItems: 'center', flex: '1 1 240px', maxWidth: '500px', minWidth: 0 }}>
             <div style={{ position: 'relative', width: '100%' }}>
               <input
                 type="text"

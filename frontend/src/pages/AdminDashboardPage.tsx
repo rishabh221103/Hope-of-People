@@ -312,7 +312,7 @@ const AdminDashboardContent: React.FC = () => {
         background: 'linear-gradient(135deg, #ffffff 0%, #f8fafc 100%)',
         border: '1px solid #e2e8f0',
         borderRadius: '20px',
-        padding: '2rem',
+        padding: 'clamp(1.25rem, 3vw, 2rem)',
         marginBottom: '2rem',
         boxShadow: '0 4px 12px -2px rgba(15, 23, 42, 0.05)',
         display: 'flex',
@@ -427,7 +427,7 @@ const AdminDashboardContent: React.FC = () => {
       {/* KPI Overview Cards (Light Theme) */}
       <div style={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))',
         gap: '1rem',
         marginBottom: '2rem',
       }}>
@@ -908,7 +908,7 @@ const AdminDashboardContent: React.FC = () => {
                         </span>
                       </td>
                       <td style={{ padding: '1rem' }}>
-                        <div style={{ display: 'flex', gap: '0.5rem' }}>
+                        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
                           <button
                             onClick={() => handleSyncReel(reel.id)}
                             title="Refresh status from cloud provider"
@@ -1100,8 +1100,9 @@ const AdminDashboardContent: React.FC = () => {
                 {/* Search Input Box */}
                 <div style={{
                   position: 'relative',
-                  flex: '1 1 320px',
+                  flex: '1 1 240px',
                   maxWidth: '520px',
+                  minWidth: 0,
                 }}>
                   <Search
                     size={18}
@@ -1379,7 +1380,7 @@ const AdminDashboardContent: React.FC = () => {
             width: '100%',
             maxHeight: '90vh',
             overflowY: 'auto',
-            padding: '2rem',
+            padding: 'clamp(1.15rem, 3vw, 2rem)',
             boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)',
           }}>
             <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#0f172a', margin: '0 0 0.5rem 0' }}>
@@ -1632,7 +1633,7 @@ const AdminDashboardContent: React.FC = () => {
                 <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#475569', marginBottom: '0.5rem', textTransform: 'uppercase' }}>
                   Administrative Decision
                 </label>
-                <div style={{ display: 'flex', gap: '1rem' }}>
+                <div className="admin-decision-row">
                   <label style={{
                     flex: 1,
                     display: 'flex',
@@ -1773,14 +1774,15 @@ const AdminDashboardContent: React.FC = () => {
           }}>
             {/* Header */}
             <div style={{
-              padding: '1.25rem 1.75rem',
+              padding: 'clamp(0.95rem, 2.5vw, 1.25rem) clamp(1rem, 3vw, 1.75rem)',
               borderBottom: '1px solid #e2e8f0',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
+              gap: '0.75rem',
               backgroundColor: '#f8fafc',
             }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', minWidth: 0 }}>
                 <div style={{
                   backgroundColor: '#eff6ff',
                   border: '1px solid #bfdbfe',
@@ -1790,11 +1792,12 @@ const AdminDashboardContent: React.FC = () => {
                   alignItems: 'center',
                   justifyContent: 'center',
                   color: '#2563eb',
+                  flexShrink: 0,
                 }}>
                   <Paperclip size={22} />
                 </div>
-                <div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
                     <h2 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#0f172a', margin: 0 }}>
                       Verification Proof Documents
                     </h2>
@@ -1838,7 +1841,7 @@ const AdminDashboardContent: React.FC = () => {
             </div>
 
             {/* Content Body */}
-            <div style={{ padding: '1.5rem 1.75rem', overflowY: 'auto', flex: 1 }}>
+            <div style={{ padding: 'clamp(1rem, 3vw, 1.5rem) clamp(1rem, 3vw, 1.75rem)', overflowY: 'auto', flex: 1 }}>
               {/* Notice Banner */}
               <div style={{
                 backgroundColor: '#eff6ff',
@@ -2056,13 +2059,14 @@ const AdminDashboardContent: React.FC = () => {
 
             {/* Modal Footer */}
             <div style={{
-              padding: '1.25rem 1.75rem',
+              padding: 'clamp(0.95rem, 2.5vw, 1.25rem) clamp(1rem, 3vw, 1.75rem)',
               borderTop: '1px solid #e2e8f0',
               backgroundColor: '#f8fafc',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              gap: '1rem',
+              flexWrap: 'wrap',
+              gap: '0.75rem',
             }}>
               <button
                 type="button"
