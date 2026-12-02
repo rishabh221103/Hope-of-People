@@ -76,8 +76,8 @@ export const AboutPage: React.FC = () => {
             lineHeight: 1.6,
           }}
         >
-          <strong>HOP (Hope Of People)</strong> is a full-stack humanitarian coordination platform engineered to connect
-          families and individuals facing urgent life emergencies directly with compassionate donors, transparent ledgers,
+          <strong>HOP (Hope of People)</strong> is a transparent humanitarian coordination platform built to connect
+          families and individuals facing urgent life emergencies directly with compassionate donors, verifiable records,
           and zero administrative deductions.
         </p>
 

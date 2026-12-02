@@ -482,7 +482,7 @@ const AdminDashboardContent: React.FC = () => {
             {pendingReels.length}
           </div>
           <div style={{ fontSize: '0.78rem', color: '#64748b' }}>
-            Cloud video queue awaiting moderation
+            Uploaded video stories awaiting moderation
           </div>
         </div>
 
@@ -1014,7 +1014,7 @@ const AdminDashboardContent: React.FC = () => {
               <Headphones size={44} color="#7c3aed" style={{ margin: '0 auto 1rem' }} />
               <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: '#0f172a', margin: 0 }}>No Podcasts Published</h3>
               <p style={{ color: '#64748b', fontSize: '0.88rem', maxWidth: '480px', margin: '0.5rem auto 0' }}>
-                There are no podcasts currently in the database. When creators publish audio stories, you can listen, oversee metadata, and manage them here.
+                No podcasts have been published yet. When creators share audio stories, you can listen, review details, and manage them here.
               </p>
             </div>
           ) : (

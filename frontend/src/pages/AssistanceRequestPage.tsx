@@ -385,7 +385,7 @@ export const AssistanceRequestPage: React.FC = () => {
               </button>
             </div>
             <p style={{ fontSize: '0.825rem', color: '#64748b', margin: '0 0 1rem' }}>
-              Adding your city and neighborhood enables nearby donors to discover your cause through the <strong>Causes Near Me</strong> localized search algorithm.
+              Adding your city and neighborhood helps nearby donors discover your cause easily through the <strong>Causes Near Me</strong> local search.
             </p>
 
             {locDetectedMsg && (

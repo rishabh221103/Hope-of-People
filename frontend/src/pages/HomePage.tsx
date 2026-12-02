@@ -109,7 +109,7 @@ export const HomePage: React.FC = () => {
           </div>
           <h3 style={{ fontSize: '1.15rem', fontWeight: 600, marginBottom: '0.5rem' }}>Strict Verification</h3>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-            Every assistance ticket is validated by platform administrators alongside certified document proof.
+            Every assistance request is reviewed by platform administrators alongside certified document proof.
           </p>
         </div>
 
@@ -129,7 +129,7 @@ export const HomePage: React.FC = () => {
           </div>
           <h3 style={{ fontSize: '1.15rem', fontWeight: 600, marginBottom: '0.5rem' }}>Auditable Governance</h3>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-            Enterprise relational database schema, Flyway migrations, and stateless JWT access control.
+            Role-based account protection, secure sign-in sessions, and complete activity records keep every request and donation safe.
           </p>
         </div>
       </section>
