@@ -29,7 +29,7 @@ import java.io.InputStream;
 
 @Slf4j
 @RestController
-@RequestMapping({"/api/v1/reels", "/api/reels"})
+@RequestMapping({ "/api/v1/reels", "/api/reels" })
 @RequiredArgsConstructor
 public class ReelController {
 
@@ -146,8 +146,7 @@ public class ReelController {
         ReelFeedItemResponse response = reelService.uploadReel(
                 file, caption, category, sourceLocation, supplierLink,
                 consentGiven, durationSeconds, assistanceRequestId, businessIdeaId,
-                currentUser.getId()
-        );
+                currentUser.getId());
 
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.created("Reel uploaded successfully and is pending review.", response));
@@ -172,15 +171,15 @@ public class ReelController {
         ReelFeedItemResponse response = reelService.uploadReel(
                 videoFile, caption, category, sourceLocation, supplierLink,
                 consentGiven, durationSeconds, assistanceRequestId, businessCampaignId,
-                currentUser.getId()
-        );
+                currentUser.getId());
 
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.created("Reel uploaded successfully and is pending review.", response));
     }
 
     /**
-     * Stream video with HTTP Range (206 Partial Content) support & signed token security.
+     * Stream video with HTTP Range (206 Partial Content) support & signed token
+     * security.
      */
     @GetMapping("/{id}/stream")
     public ResponseEntity<?> streamVideo(
@@ -227,7 +226,8 @@ public class ReelController {
                 return ResponseEntity.status(HttpStatus.PARTIAL_CONTENT)
                         .contentType(mediaType)
                         .header(HttpHeaders.ACCEPT_RANGES, "bytes")
-                        .header(HttpHeaders.CONTENT_RANGE, String.format("bytes %d-%d/%d", start, start + data.length - 1, contentLength))
+                        .header(HttpHeaders.CONTENT_RANGE,
+                                String.format("bytes %d-%d/%d", start, start + data.length - 1, contentLength))
                         .contentLength(data.length)
                         .body(data);
             } else {
@@ -292,7 +292,8 @@ public class ReelController {
             @AuthenticationPrincipal UserPrincipal currentUser) {
 
         reelService.reportReel(id, request, currentUser.getId());
-        return ResponseEntity.ok(ApiResponse.success("Reel reported successfully. An administrator will review it.", null));
+        return ResponseEntity
+                .ok(ApiResponse.success("Reel reported successfully. An administrator will review it.", null));
     }
 
     /**
