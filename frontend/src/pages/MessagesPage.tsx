@@ -35,6 +35,7 @@ export const MessagesPage: React.FC = () => {
   const [searchFilter, setSearchFilter] = useState('');
 
   const messagesContainerRef = useRef<HTMLDivElement>(null);
+  const lastKnownMessageCountRef = useRef<number>(0);
 
   const scrollToBottom = (smooth = true) => {
     const el = messagesContainerRef.current;
@@ -70,6 +71,24 @@ export const MessagesPage: React.FC = () => {
 
   useEffect(() => {
     loadConversations(false);
+
+    const convInterval = setInterval(() => {
+      if (!document.hidden) {
+        loadConversations(true);
+      }
+    }, 5000);
+
+    const handleVisibilityChange = () => {
+      if (!document.hidden) {
+        loadConversations(true);
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    return () => {
+      clearInterval(convInterval);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
   }, []);
 
   // Update selected conversation when initialUserIdParam changes
@@ -88,44 +107,66 @@ export const MessagesPage: React.FC = () => {
 
     let isMounted = true;
     setLoadingMessages(true);
+    lastKnownMessageCountRef.current = 0;
 
-    const fetchMessages = async () => {
+    const syncActiveMessages = async (isInitialLoad = false) => {
       try {
         const msgs = await messageService.getConversation(selectedUserId);
-        if (isMounted) {
-          setMessages(msgs || []);
+        if (!isMounted || !msgs) return;
+
+        if (isInitialLoad) {
+          lastKnownMessageCountRef.current = msgs.length;
+          setMessages(msgs);
           setTimeout(() => scrollToBottom(false), 60);
+          loadConversations(true);
+          return;
+        }
+
+        const hasNewMessage = msgs.length > lastKnownMessageCountRef.current;
+        lastKnownMessageCountRef.current = msgs.length;
+
+        setMessages((prev) => {
+          const changed =
+            msgs.length !== prev.length ||
+            msgs.some((m, idx) => prev[idx]?.id !== m.id || prev[idx]?.isRead !== m.isRead);
+          return changed ? msgs : prev;
+        });
+
+        if (hasNewMessage) {
+          setTimeout(() => scrollToBottom(true), 60);
+          loadConversations(true);
         }
       } catch (err) {
-        console.error('Failed to fetch conversation', err);
+        if (isInitialLoad) {
+          console.error('Failed to fetch conversation', err);
+        }
       } finally {
-        if (isMounted) setLoadingMessages(false);
+        if (isInitialLoad && isMounted) {
+          setLoadingMessages(false);
+        }
       }
     };
 
-    fetchMessages();
+    syncActiveMessages(true);
 
-    // Auto-poll conversation every 4 seconds
+    // Auto-poll active conversation every 4 seconds when tab is visible
     const interval = setInterval(() => {
-      messageService
-        .getConversation(selectedUserId)
-        .then((msgs) => {
-          if (isMounted) {
-            setMessages((prev) => {
-              if (msgs.length !== prev.length) {
-                setTimeout(() => scrollToBottom(true), 60);
-                return msgs;
-              }
-              return prev;
-            });
-          }
-        })
-        .catch(() => {});
+      if (!document.hidden) {
+        syncActiveMessages(false);
+      }
     }, 4000);
+
+    const handleVisibilityChange = () => {
+      if (!document.hidden) {
+        syncActiveMessages(false);
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
 
     return () => {
       isMounted = false;
       clearInterval(interval);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, [selectedUserId]);
 
@@ -144,6 +185,7 @@ export const MessagesPage: React.FC = () => {
 
     try {
       const sent = await messageService.sendMessage(selectedUserId, textToSend);
+      lastKnownMessageCountRef.current += 1;
       setMessages((prev) => [...prev, sent]);
       setNewMessageText('');
       setTimeout(() => scrollToBottom(true), 40);
