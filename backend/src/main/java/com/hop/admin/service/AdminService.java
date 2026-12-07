@@ -10,6 +10,7 @@ import com.hop.assistance.entity.AssistanceDocument;
 import com.hop.assistance.repository.AssistanceDocumentRepository;
 import com.hop.assistance.repository.AssistanceRequestRepository;
 import com.hop.common.enums.RequestStatus;
+import com.hop.common.exception.BadRequestException;
 import com.hop.common.exception.ResourceNotFoundException;
 import com.hop.notification.service.NotificationService;
 import com.hop.user.dto.UserProfileResponse;
@@ -46,12 +47,22 @@ public class AdminService {
     }
 
     @Transactional
-    public UserProfileResponse updateUserStatus(Long userId, UserStatusUpdateRequest request) {
-        log.info("Admin updating status for user ID {} to {}", userId, request.getStatus());
+    public UserProfileResponse updateUserStatus(Long userId, UserStatusUpdateRequest request, String actingAdminEmail) {
+        log.info("Admin {} updating status for user ID {} to {}", actingAdminEmail, userId, request.getStatus());
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User", "id", userId));
 
-        user.setStatus(request.getStatus().toUpperCase());
+        String nextStatus = request.getStatus().trim().toUpperCase();
+        if ("SUSPENDED".equals(nextStatus)) {
+            boolean isSelf = actingAdminEmail != null && actingAdminEmail.equalsIgnoreCase(user.getEmail());
+            boolean isAdminTarget = user.getRoles().stream()
+                    .anyMatch(r -> "ROLE_ADMIN".equalsIgnoreCase(r.getName()));
+            if (isSelf || isAdminTarget) {
+                throw new BadRequestException("Administrator accounts cannot be suspended from the dashboard.");
+            }
+        }
+
+        user.setStatus(nextStatus);
         User updated = userRepository.save(user);
         return mapToUserProfile(updated);
     }

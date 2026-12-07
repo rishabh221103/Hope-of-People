@@ -8,12 +8,14 @@ import com.hop.assistance.dto.AssistanceResponse;
 import com.hop.common.response.ApiResponse;
 import com.hop.reel.dto.ReelMigrationResponse;
 import com.hop.reel.service.ReelService;
+import com.hop.security.UserPrincipal;
 import com.hop.user.dto.UserProfileResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -45,9 +47,11 @@ public class AdminController {
 
     @PutMapping("/users/{id}/status")
     public ResponseEntity<ApiResponse<UserProfileResponse>> updateUserStatus(
+            @AuthenticationPrincipal UserPrincipal currentUser,
             @PathVariable Long id,
             @Valid @RequestBody UserStatusUpdateRequest request) {
-        UserProfileResponse updated = adminService.updateUserStatus(id, request);
+        String actingEmail = currentUser != null ? currentUser.getUsername() : null;
+        UserProfileResponse updated = adminService.updateUserStatus(id, request, actingEmail);
         return ResponseEntity.ok(ApiResponse.success("User status updated successfully.", updated));
     }
 

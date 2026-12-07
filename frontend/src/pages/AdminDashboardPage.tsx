@@ -7,6 +7,7 @@ import { reelService, ReelFeedItem } from '../services/reelService';
 import { podcastService, PodcastItem } from '../services/podcastService';
 import { resolveApiUrl } from '../services/api';
 import { useDialog } from '../context/DialogContext';
+import { useAuth } from '../context/AuthContext';
 import { 
   Shield, 
   CheckCircle, 
@@ -96,6 +97,7 @@ class AdminErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBounda
 
 const AdminDashboardContent: React.FC = () => {
   const { showConfirm, showPrompt } = useDialog();
+  const { user: currentAdminUser } = useAuth();
   const [metrics, setMetrics] = useState<AdminMetrics | null>(null);
   const [queue, setQueue] = useState<AssistanceRequestItem[]>([]);
   const [users, setUsers] = useState<UserProfile[]>([]);
@@ -1487,22 +1489,40 @@ const AdminDashboardContent: React.FC = () => {
                             </span>
                           </td>
                           <td style={{ padding: '1rem' }}>
-                            <button
-                              onClick={() => handleStatusChange(u.id, u.status)}
-                              style={{
-                                backgroundColor: u.status === 'ACTIVE' ? '#fef2f2' : '#f0fdf4',
-                                color: '#000000',
-                                border: `1px solid ${u.status === 'ACTIVE' ? '#fecaca' : '#bbf7d0'}`,
-                                borderRadius: '6px',
-                                padding: '0.35rem 0.8rem',
-                                fontSize: '0.78rem',
-                                fontWeight: 400,
-                                cursor: 'pointer',
-                                transition: 'all 0.15s ease',
-                              }}
-                            >
-                              {u.status === 'ACTIVE' ? 'Suspend Account' : 'Activate Account'}
-                            </button>
+                            {u.status === 'ACTIVE' && (u.id === currentAdminUser?.userId || u.roles?.some((r) => r.toUpperCase() === 'ROLE_ADMIN')) ? (
+                              <span
+                                title="Administrator accounts cannot be suspended"
+                                style={{
+                                  display: 'inline-block',
+                                  backgroundColor: '#f8fafc',
+                                  color: '#64748b',
+                                  border: '1px solid #e2e8f0',
+                                  borderRadius: '6px',
+                                  padding: '0.35rem 0.8rem',
+                                  fontSize: '0.78rem',
+                                  fontWeight: 500,
+                                }}
+                              >
+                                Protected (Admin)
+                              </span>
+                            ) : (
+                              <button
+                                onClick={() => handleStatusChange(u.id, u.status)}
+                                style={{
+                                  backgroundColor: u.status === 'ACTIVE' ? '#fef2f2' : '#f0fdf4',
+                                  color: '#000000',
+                                  border: `1px solid ${u.status === 'ACTIVE' ? '#fecaca' : '#bbf7d0'}`,
+                                  borderRadius: '6px',
+                                  padding: '0.35rem 0.8rem',
+                                  fontSize: '0.78rem',
+                                  fontWeight: 400,
+                                  cursor: 'pointer',
+                                  transition: 'all 0.15s ease',
+                                }}
+                              >
+                                {u.status === 'ACTIVE' ? 'Suspend Account' : 'Activate Account'}
+                              </button>
+                            )}
                           </td>
                         </tr>
                       ))
