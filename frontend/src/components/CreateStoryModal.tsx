@@ -148,29 +148,6 @@ export const CreateStoryModal: React.FC<Props> = ({ isOpen, onClose, onStoryCrea
           </button>
         </div>
 
-        {/* 48-Hour & $500 Rules Callout */}
-        <div style={{ padding: '1.25rem 1.5rem 0' }}>
-          <div
-            style={{
-              background: '#fef2f2',
-              border: '1px solid #fecaca',
-              borderRadius: '10px',
-              padding: '0.85rem 1rem',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '0.4rem',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#000000', fontWeight: 700, fontSize: '0.85rem' }}>
-              <span>48-Hour Community Showcase Guidelines</span>
-            </div>
-            <div style={{ fontSize: '0.785rem', color: '#000000', lineHeight: 1.45 }}>
-              • <strong>48-Hour Shelf Life:</strong> Your story will be actively featured on the homepage & donor carousel for exactly <strong>48 hours</strong>.<br />
-              • <strong>Max Donation Limit: $500:</strong> Designed for urgent emergency medical bills, groceries, or immediate relief.
-            </div>
-          </div>
-        </div>
-
         {error && (
           <div style={{ padding: '1rem 1.5rem 0' }}>
             <div className="alert alert-error" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', margin: 0 }}>
