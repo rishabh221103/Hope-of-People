@@ -247,7 +247,7 @@ export const CreateStoryModal: React.FC<Props> = ({ isOpen, onClose, onStoryCrea
 
               <div>
                 <label style={{ display: 'block', fontWeight: 600, fontSize: '0.875rem', marginBottom: '0.35rem' }}>
-                  Hospital / Town / Location
+                  Location
                 </label>
                 <input
                   type="text"
