@@ -351,7 +351,7 @@ export const CreateStoryModal: React.FC<Props> = ({ isOpen, onClose, onStoryCrea
                 'Publishing 48-Hour Story...'
               ) : (
                 <>
-                  <Clock size={16} /> Publish 48-Hour Story ($500 Max)
+                  <Clock size={16} /> Publish 48-Hour Story
                 </>
               )}
             </button>
