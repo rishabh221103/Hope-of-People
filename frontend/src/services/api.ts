@@ -12,7 +12,33 @@ export interface ApiError {
   errors?: Record<string, string>;
 }
 
-const BASE_URL = (import.meta as any).env?.VITE_API_BASE_URL || '/api/v1';
+export const API_BASE_URL: string =
+  (import.meta as any).env?.VITE_API_BASE_URL || '/api/v1';
+
+/**
+ * Resolves a backend API path or relative media URL (e.g. '/api/v1/documents/download/5'
+ * or '/documents/download/5') against VITE_API_BASE_URL so both same-origin reverse proxies
+ * and split-domain live deployments work without code changes.
+ */
+export function resolveApiUrl(pathOrUrl?: string | null): string {
+  if (!pathOrUrl) return '';
+  if (/^https?:\/\//i.test(pathOrUrl)) return pathOrUrl;
+
+  const base = API_BASE_URL.replace(/\/+$/, '');
+  const baseOrigin = /^https?:\/\//i.test(base) ? new URL(base).origin : '';
+
+  if (pathOrUrl.startsWith('/api/v1')) {
+    const subPath = pathOrUrl.slice('/api/v1'.length);
+    return `${base}${subPath}`;
+  }
+  if (pathOrUrl.startsWith('/api/')) {
+    return baseOrigin ? `${baseOrigin}${pathOrUrl}` : pathOrUrl;
+  }
+  if (pathOrUrl.startsWith('/')) {
+    return `${base}${pathOrUrl}`;
+  }
+  return `${base}/${pathOrUrl}`;
+}
 
 export async function request<T>(
   endpoint: string,
@@ -31,7 +57,7 @@ export async function request<T>(
     headers['Authorization'] = `Bearer ${token}`;
   }
 
-  const response = await fetch(`${BASE_URL}${endpoint}`, {
+  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
     ...options,
     headers,
   });

@@ -1,4 +1,4 @@
-import { request } from './api';
+import { request, resolveApiUrl } from './api';
 
 export interface DocumentItem {
   id: number;
@@ -23,5 +23,5 @@ export const documentService = {
     request<DocumentItem[]>(`/documents/request/${requestId}`),
 
   getDownloadUrl: (documentId: number) =>
-    `/api/v1/documents/download/${documentId}`,
+    resolveApiUrl(`/api/v1/documents/download/${documentId}`),
 };

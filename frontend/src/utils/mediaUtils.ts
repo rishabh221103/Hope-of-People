@@ -1,4 +1,5 @@
 import { AssistanceRequestItem, DocumentItem } from '../services/assistanceService';
+import { resolveApiUrl } from '../services/api';
 
 export const isImageDocument = (doc: DocumentItem): boolean => {
   if (doc.fileType && doc.fileType.startsWith('image/')) return true;
@@ -34,12 +35,12 @@ export const getInitiativeCoverUrl = (item: AssistanceRequestItem): string => {
   const photoDoc = item.documents?.find(isImageDocument);
   if (photoDoc) {
     if (photoDoc.id) {
-      return `/api/v1/documents/download/${photoDoc.id}`;
+      return resolveApiUrl(`/api/v1/documents/download/${photoDoc.id}`);
     }
     if (photoDoc.fileUrl) {
       return photoDoc.fileUrl.startsWith('/') || photoDoc.fileUrl.startsWith('http')
-        ? photoDoc.fileUrl
-        : `/api/v1/documents/download/${photoDoc.fileUrl}`;
+        ? resolveApiUrl(photoDoc.fileUrl)
+        : resolveApiUrl(`/api/v1/documents/download/${photoDoc.fileUrl}`);
     }
   }
   return getCategoryFallbackPhoto(item.category);

@@ -1,4 +1,10 @@
-import { request } from './api';
+import { request, resolveApiUrl } from './api';
+
+const normalizePodcast = (item: PodcastItem): PodcastItem => ({
+  ...item,
+  audioUrl: resolveApiUrl(item.audioUrl),
+  coverImageUrl: item.coverImageUrl ? resolveApiUrl(item.coverImageUrl) : item.coverImageUrl,
+});
 
 export interface PodcastItem {
   id: number;
@@ -59,42 +65,36 @@ export const podcastService = {
     const res = await request<any>(`/podcasts${qs}`, {
       method: 'GET',
     });
-    return Array.isArray(res) ? res : (res?.content || []);
+    const list = Array.isArray(res) ? res : (res?.content || []);
+    return list.map(normalizePodcast);
   },
 
   getPodcastById: async (id: number): Promise<PodcastItem> => {
-    return request<PodcastItem>(`/podcasts/${id}`, {
+    const item = await request<PodcastItem>(`/podcasts/${id}`, {
       method: 'GET',
     });
+    return normalizePodcast(item);
   },
 
   createPodcast: async (payload: CreatePodcastPayload): Promise<PodcastItem> => {
-    return request<PodcastItem>('/podcasts', {
+    const item = await request<PodcastItem>('/podcasts', {
       method: 'POST',
       body: JSON.stringify(payload),
     });
+    return normalizePodcast(item);
   },
 
   uploadAudio: async (file: File): Promise<{ filename: string; audioUrl: string }> => {
-    const token = localStorage.getItem('hop_token');
     const formData = new FormData();
     formData.append('file', file);
-
-    const res = await fetch('/api/v1/podcasts/upload', {
+    const uploaded = await request<{ filename: string; audioUrl: string }>('/podcasts/upload', {
       method: 'POST',
-      headers: {
-        Authorization: token ? `Bearer ${token}` : '',
-      },
       body: formData,
     });
-
-    if (!res.ok) {
-      const errData = await res.json().catch(() => null);
-      throw new Error(errData?.message || 'Failed to upload audio file');
-    }
-
-    const data = await res.json();
-    return data.data;
+    return {
+      ...uploaded,
+      audioUrl: resolveApiUrl(uploaded.audioUrl),
+    };
   },
 
   recordPlay: async (id: number): Promise<void> => {

@@ -1,4 +1,10 @@
-import { request } from './api';
+import { request, resolveApiUrl } from './api';
+
+const normalizeReelFeedItem = (item: ReelFeedItem): ReelFeedItem => ({
+  ...item,
+  playbackUrl: resolveApiUrl(item.playbackUrl),
+  thumbnailUrl: item.thumbnailUrl ? resolveApiUrl(item.thumbnailUrl) : item.thumbnailUrl,
+});
 
 export interface UserSummary {
   id: number;
@@ -78,8 +84,8 @@ export function feedItemToReelItem(item: ReelFeedItem): ReelItem {
     userId: item.user?.id || 0,
     creatorName: item.user?.name || 'HOP Member',
     creatorEmail: '',
-    videoUrl: item.playbackUrl,
-    thumbnailUrl: item.thumbnailUrl,
+    videoUrl: resolveApiUrl(item.playbackUrl),
+    thumbnailUrl: item.thumbnailUrl ? resolveApiUrl(item.thumbnailUrl) : item.thumbnailUrl,
     caption: item.caption,
     durationSeconds: item.durationSec || 15,
     viewsCount: 0,
@@ -138,9 +144,13 @@ export const reelService = {
     if (cursor) params.set('cursor', cursor);
     if (category) params.set('category', category);
 
-    return request<CursorPage<ReelFeedItem>>(`/reels/feed?${params.toString()}`, {
+    const page = await request<CursorPage<ReelFeedItem>>(`/reels/feed?${params.toString()}`, {
       method: 'GET',
     });
+    return {
+      ...page,
+      items: (page.items || []).map(normalizeReelFeedItem),
+    };
   },
 
   getReels: async (): Promise<ReelItem[]> => {
@@ -174,22 +184,10 @@ export const reelService = {
   },
 
   uploadReelVideo: async (formData: FormData): Promise<ReelItem> => {
-    const token = localStorage.getItem('hop_token') || localStorage.getItem('token');
-    const response = await fetch('/api/v1/reels/upload', {
+    const data = await request<any>('/reels/upload', {
       method: 'POST',
-      headers: {
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
       body: formData,
     });
-
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => null);
-      throw new Error(errorData?.message || 'Failed to upload video reel.');
-    }
-
-    const res = await response.json();
-    const data = res?.data || res;
     return feedItemToReelItem(data);
   },
 
@@ -230,9 +228,10 @@ export const reelService = {
   },
 
   syncReel: async (id: number): Promise<ReelFeedItem> => {
-    return request<ReelFeedItem>(`/reels/${id}/sync`, {
+    const item = await request<ReelFeedItem>(`/reels/${id}/sync`, {
       method: 'POST',
     });
+    return normalizeReelFeedItem(item);
   },
 
   // Keyset Comments
@@ -270,7 +269,8 @@ export const reelService = {
     const res = await request<any>(url, {
       method: 'GET',
     });
-    return Array.isArray(res) ? res : (res?.content || []);
+    const list = Array.isArray(res) ? res : (res?.content || []);
+    return list.map(normalizeReelFeedItem);
   },
 
   approveReel: async (id: number): Promise<void> => {

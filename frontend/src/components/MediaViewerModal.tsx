@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { DocumentItem } from '../services/assistanceService';
+import { resolveApiUrl } from '../services/api';
 import { X, Image as ImageIcon, Video as VideoIcon, ChevronLeft, ChevronRight, Download } from 'lucide-react';
 
 interface MediaViewerModalProps {
@@ -161,7 +162,7 @@ export const MediaViewerModal: React.FC<MediaViewerModalProps> = ({
             >
               {mediaType === 'photo' ? (
                 <img
-                  src={`/api/v1/documents/download/${currentDoc.id}`}
+                  src={resolveApiUrl(`/api/v1/documents/download/${currentDoc.id}`)}
                   alt={currentDoc.fileName}
                   style={{
                     maxWidth: '100%',
@@ -184,7 +185,7 @@ export const MediaViewerModal: React.FC<MediaViewerModalProps> = ({
                     backgroundColor: '#000000',
                   }}
                 >
-                  <source src={`/api/v1/documents/download/${currentDoc.id}`} type={currentDoc.fileType} />
+                  <source src={resolveApiUrl(`/api/v1/documents/download/${currentDoc.id}`)} type={currentDoc.fileType} />
                   Your browser does not support HTML5 video playback.
                 </video>
               )}
@@ -261,7 +262,7 @@ export const MediaViewerModal: React.FC<MediaViewerModalProps> = ({
               </div>
 
               <a
-                href={`/api/v1/documents/download/${currentDoc.id}`}
+                href={resolveApiUrl(`/api/v1/documents/download/${currentDoc.id}`)}
                 target="_blank"
                 rel="noreferrer"
                 className="btn btn-sm"

@@ -5,6 +5,7 @@ import { AssistanceRequestItem } from '../services/assistanceService';
 import { UserProfile } from '../services/userService';
 import { reelService, ReelFeedItem } from '../services/reelService';
 import { podcastService, PodcastItem } from '../services/podcastService';
+import { resolveApiUrl } from '../services/api';
 import { useDialog } from '../context/DialogContext';
 import { 
   Shield, 
@@ -141,12 +142,12 @@ const AdminDashboardContent: React.FC = () => {
 
   const getDocumentUrl = (doc: { id?: number; fileUrl?: string; fileName?: string }) => {
     if (doc.id) {
-      return `/api/v1/documents/download/${doc.id}`;
+      return resolveApiUrl(`/api/v1/documents/download/${doc.id}`);
     }
     if (doc.fileUrl) {
       return doc.fileUrl.startsWith('/') || doc.fileUrl.startsWith('http')
-        ? doc.fileUrl
-        : `/api/v1/documents/download/${doc.fileUrl}`;
+        ? resolveApiUrl(doc.fileUrl)
+        : resolveApiUrl(`/api/v1/documents/download/${doc.fileUrl}`);
     }
     return '';
   };
@@ -396,14 +397,7 @@ const AdminDashboardContent: React.FC = () => {
     });
     if (!confirmed) return;
     try {
-      const token = localStorage.getItem('hop_token');
-      const res = await fetch(`/api/v1/podcasts/${id}`, {
-        method: 'DELETE',
-        headers: {
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-      });
-      if (!res.ok) throw new Error('Failed to delete podcast.');
+      await podcastService.deletePodcast(id);
       setActionMessage({
         text: `Podcast #${id} deleted successfully.`,
         type: 'success',

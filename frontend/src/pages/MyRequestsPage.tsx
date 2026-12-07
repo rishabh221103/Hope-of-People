@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { assistanceService, AssistanceRequestItem } from '../services/assistanceService';
 import { documentService } from '../services/documentService';
 import { storyService, StoryItem } from '../services/storyService';
+import { resolveApiUrl } from '../services/api';
 import { PlusCircle, FileText, Upload, Clock, Shield } from 'lucide-react';
 import { isImageDocument } from '../utils/mediaUtils';
 import { CreateStoryModal } from '../components/CreateStoryModal';
@@ -314,7 +315,7 @@ export const MyRequestsPage: React.FC = () => {
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                         {photoDoc ? (
                           <img
-                            src={`/api/v1/documents/download/${photoDoc.id}`}
+                            src={resolveApiUrl(`/api/v1/documents/download/${photoDoc.id}`)}
                             alt={item.title}
                             style={{
                               width: '42px',
