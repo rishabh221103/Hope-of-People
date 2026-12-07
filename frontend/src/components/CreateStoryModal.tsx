@@ -131,30 +131,13 @@ export const CreateStoryModal: React.FC<Props> = ({ isOpen, onClose, onStoryCrea
             borderTopRightRadius: '16px',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-            <div
-              style={{
-                width: '38px',
-                height: '38px',
-                borderRadius: '10px',
-                background: '#dc2626',
-                color: '#ffffff',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                boxShadow: '0 4px 10px rgba(220, 38, 38, 0.3)',
-              }}
-            >
-              <Clock size={20} />
-            </div>
-            <div>
-              <h2 style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--secondary)', margin: 0 }}>
-                Share 48-Hour Urgent Story
-              </h2>
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                Fast-track micro aid directly on community showcase
-              </span>
-            </div>
+          <div>
+            <h2 style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--secondary)', margin: 0 }}>
+              Share 48-Hour Urgent Story
+            </h2>
+            <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+              Fast-track micro aid directly on community showcase
+            </span>
           </div>
           <button
             onClick={onClose}
@@ -178,10 +161,10 @@ export const CreateStoryModal: React.FC<Props> = ({ isOpen, onClose, onStoryCrea
               gap: '0.4rem',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#991b1b', fontWeight: 700, fontSize: '0.85rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#000000', fontWeight: 700, fontSize: '0.85rem' }}>
               <span>48-Hour Community Showcase Guidelines</span>
             </div>
-            <div style={{ fontSize: '0.785rem', color: '#7f1d1d', lineHeight: 1.45 }}>
+            <div style={{ fontSize: '0.785rem', color: '#000000', lineHeight: 1.45 }}>
               • <strong>48-Hour Shelf Life:</strong> Your story will be actively featured on the homepage & donor carousel for exactly <strong>48 hours</strong>.<br />
               • <strong>Max Donation Limit: $500:</strong> Designed for urgent emergency medical bills, groceries, or immediate relief.
             </div>

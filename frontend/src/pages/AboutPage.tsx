@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import hopLogo from '../assets/hop-logo.jpg';
 import {
   Heart,
   ShieldCheck,
@@ -19,6 +20,7 @@ import {
 export const AboutPage: React.FC = () => {
   const { isAuthenticated, hasRole } = useAuth();
   const isDonor = hasRole('ROLE_DONOR');
+  const [logoSource, setLogoSource] = useState<'asset' | 'public' | 'fallback'>('asset');
 
   return (
     <div style={{ width: '100%', paddingBottom: '4rem' }}>
@@ -33,18 +35,49 @@ export const AboutPage: React.FC = () => {
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '1.25rem' }}>
-          <img
-            src="/hop-logo.jpg"
-            alt="HOP Logo"
-            style={{
-              width: '90px',
-              height: '90px',
-              borderRadius: '20px',
-              objectFit: 'cover',
-              boxShadow: '0 10px 25px -5px rgba(29, 78, 216, 0.25)',
-              border: '3px solid #ffffff',
-            }}
-          />
+          {logoSource !== 'fallback' ? (
+            <img
+              src={logoSource === 'asset' ? hopLogo : '/hop-logo.jpg'}
+              alt="HOP - Hope Of People Logo"
+              onError={() =>
+                setLogoSource((prev) => (prev === 'asset' ? 'public' : 'fallback'))
+              }
+              style={{
+                width: '96px',
+                height: '96px',
+                borderRadius: '20px',
+                objectFit: 'contain',
+                backgroundColor: '#f3f7fc',
+                padding: '6px',
+                boxShadow: '0 10px 25px -5px rgba(29, 78, 216, 0.25)',
+                border: '3px solid #ffffff',
+                display: 'block',
+              }}
+            />
+          ) : (
+            <div
+              aria-label="HOP - Hope Of People Logo"
+              style={{
+                width: '96px',
+                height: '96px',
+                borderRadius: '20px',
+                background: 'linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%)',
+                color: '#ffffff',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '4px',
+                boxShadow: '0 10px 25px -5px rgba(29, 78, 216, 0.25)',
+                border: '3px solid #ffffff',
+                fontWeight: 800,
+                fontSize: '1.15rem',
+              }}
+            >
+              <Heart size={28} fill="#ffffff" />
+              <span>HOP</span>
+            </div>
+          )}
         </div>
 
         <span

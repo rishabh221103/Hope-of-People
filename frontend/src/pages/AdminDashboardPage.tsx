@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import Hls from 'hls.js';
 import { adminService, AdminMetrics } from '../services/adminService';
 import { AssistanceRequestItem } from '../services/assistanceService';
 import { UserProfile } from '../services/userService';
@@ -25,6 +26,7 @@ import {
   Video,
   Download,
   Eye,
+  Play,
   X,
   Volume2,
   Search
@@ -104,6 +106,11 @@ const AdminDashboardContent: React.FC = () => {
   const [connectionError, setConnectionError] = useState<string | null>(null);
   const [reviewModalRequest, setReviewModalRequest] = useState<AssistanceRequestItem | null>(null);
   const [viewDocsRequest, setViewDocsRequest] = useState<AssistanceRequestItem | null>(null);
+  const [previewReel, setPreviewReel] = useState<ReelFeedItem | null>(null);
+  const [previewError, setPreviewError] = useState<string | null>(null);
+  const [isPreviewLoading, setIsPreviewLoading] = useState(false);
+  const previewVideoRef = useRef<HTMLVideoElement | null>(null);
+  const previewHlsRef = useRef<Hls | null>(null);
   const [reviewAction, setReviewAction] = useState<'APPROVE' | 'REJECT'>('APPROVE');
   const [reviewRemarks, setReviewRemarks] = useState('');
   const [actionMessage, setActionMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
@@ -239,6 +246,7 @@ const AdminDashboardContent: React.FC = () => {
         text: `Reel #${id} approved! It is now LIVE in the public feed.`,
         type: 'success',
       });
+      setPreviewReel((prev) => (prev && prev.id === id ? null : prev));
       loadAllAdminData();
     } catch (err: any) {
       setActionMessage({
@@ -266,6 +274,7 @@ const AdminDashboardContent: React.FC = () => {
         text: `Reel #${id} has been rejected.`,
         type: 'success',
       });
+      setPreviewReel((prev) => (prev && prev.id === id ? null : prev));
       loadAllAdminData();
     } catch (err: any) {
       setActionMessage({
@@ -278,6 +287,7 @@ const AdminDashboardContent: React.FC = () => {
   const handleSyncReel = async (id: number) => {
     try {
       const updated = await reelService.syncReel(id);
+      setPreviewReel((prev) => (prev && prev.id === id ? updated : prev));
       setActionMessage({
         text: `Reel #${id} cloud status synced: ${updated.status || 'Updated'}`,
         type: 'success',
@@ -290,6 +300,91 @@ const AdminDashboardContent: React.FC = () => {
       });
     }
   };
+
+  useEffect(() => {
+    if (previewHlsRef.current) {
+      previewHlsRef.current.destroy();
+      previewHlsRef.current = null;
+    }
+
+    const vid = previewVideoRef.current;
+    if (!previewReel || !vid) {
+      setPreviewError(null);
+      setIsPreviewLoading(false);
+      return;
+    }
+
+    const url = previewReel.playbackUrl;
+    if (!url) {
+      setIsPreviewLoading(false);
+      setPreviewError('Video playback URL is not ready yet. Click "Sync Status" to check cloud processing.');
+      return;
+    }
+
+    let cancelled = false;
+    setPreviewError(null);
+    setIsPreviewLoading(true);
+
+    const isHls = url.includes('.m3u8');
+    if (isHls) {
+      if (Hls.isSupported()) {
+        let networkRetries = 0;
+        const hls = new Hls({
+          enableWorker: true,
+          lowLatencyMode: true,
+        });
+        hls.loadSource(url);
+        hls.attachMedia(vid);
+        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+          if (cancelled) return;
+          setIsPreviewLoading(false);
+          setPreviewError(null);
+          vid.play().catch(() => {});
+        });
+        hls.on(Hls.Events.ERROR, (_event, data) => {
+          if (cancelled || !data.fatal) return;
+          if (data.type === Hls.ErrorTypes.NETWORK_ERROR && networkRetries < 1) {
+            networkRetries += 1;
+            hls.startLoad();
+            return;
+          }
+          if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
+            hls.recoverMediaError();
+            return;
+          }
+          setIsPreviewLoading(false);
+          setPreviewError(
+            previewReel.status === 'UPLOADING' || previewReel.status === 'PROCESSING'
+              ? 'This reel is still encoding on the video server. Wait a few seconds and click "Sync Status".'
+              : 'Unable to load the HLS video stream right now. Try clicking "Sync Status" or verify the video upload.'
+          );
+          hls.destroy();
+        });
+        previewHlsRef.current = hls;
+      } else if (vid.canPlayType('application/vnd.apple.mpegurl')) {
+        vid.src = url;
+        vid.load();
+      } else {
+        setIsPreviewLoading(false);
+        setPreviewError('HLS playback is not supported in this browser.');
+      }
+    } else {
+      vid.src = url;
+      vid.load();
+      vid.play().catch(() => {});
+    }
+
+    return () => {
+      cancelled = true;
+      if (previewHlsRef.current) {
+        previewHlsRef.current.destroy();
+        previewHlsRef.current = null;
+      }
+      vid.pause();
+      vid.removeAttribute('src');
+      vid.load();
+    };
+  }, [previewReel?.id, previewReel?.playbackUrl, previewReel?.status]);
 
   const handleDeletePodcast = async (id: number) => {
     const confirmed = await showConfirm({
@@ -844,7 +939,25 @@ const AdminDashboardContent: React.FC = () => {
                     <tr key={reel.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
                       <td style={{ padding: '1rem', fontWeight: 700, color: '#e11d48' }}>#{reel.id}</td>
                       <td style={{ padding: '1rem', width: '150px' }}>
-                        <div style={{ position: 'relative', width: '120px', height: '68px', borderRadius: '8px', overflow: 'hidden', backgroundColor: '#0f172a' }}>
+                        <button
+                          type="button"
+                          onClick={() => setPreviewReel(reel)}
+                          title="Watch reel video in preview player"
+                          style={{
+                            position: 'relative',
+                            width: '120px',
+                            height: '68px',
+                            borderRadius: '8px',
+                            overflow: 'hidden',
+                            backgroundColor: '#0f172a',
+                            border: '1px solid #cbd5e1',
+                            padding: 0,
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                          }}
+                        >
                           {reel.thumbnailUrl ? (
                             <img
                               src={reel.thumbnailUrl}
@@ -852,31 +965,43 @@ const AdminDashboardContent: React.FC = () => {
                               style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                               onError={(e) => { (e.currentTarget as HTMLElement).style.display = 'none'; }}
                             />
-                          ) : (
+                          ) : reel.playbackUrl && !reel.playbackUrl.includes('.m3u8') ? (
                             <video
                               src={reel.playbackUrl}
+                              muted
+                              preload="metadata"
                               style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                             />
+                          ) : (
+                            <Film size={22} color="#94a3b8" />
                           )}
-                          <a
-                            href={reel.playbackUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            title="Open video playback in new tab"
+                          <span
                             style={{
                               position: 'absolute',
                               inset: 0,
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'center',
-                              backgroundColor: 'rgba(0, 0, 0, 0.35)',
+                              backgroundColor: 'rgba(15, 23, 42, 0.42)',
                               color: '#ffffff',
-                              textDecoration: 'none',
                             }}
                           >
-                            <ExternalLink size={16} />
-                          </a>
-                        </div>
+                            <span
+                              style={{
+                                width: '32px',
+                                height: '32px',
+                                borderRadius: '9999px',
+                                backgroundColor: 'rgba(225, 29, 72, 0.9)',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                boxShadow: '0 2px 6px rgba(0, 0, 0, 0.35)',
+                              }}
+                            >
+                              <Play size={14} fill="#ffffff" style={{ marginLeft: '2px' }} />
+                            </span>
+                          </span>
+                        </button>
                       </td>
                       <td style={{ padding: '1rem' }}>
                         <div style={{ fontWeight: 600, color: '#0f172a', fontSize: '0.9rem' }}>{reel.caption}</div>
@@ -926,6 +1051,26 @@ const AdminDashboardContent: React.FC = () => {
                       </td>
                       <td style={{ padding: '1rem' }}>
                         <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                          <button
+                            type="button"
+                            onClick={() => setPreviewReel(reel)}
+                            title="Preview and watch reel before moderation"
+                            style={{
+                              backgroundColor: '#eff6ff',
+                              color: '#1d4ed8',
+                              border: '1px solid #bfdbfe',
+                              borderRadius: '6px',
+                              padding: '0.4rem 0.7rem',
+                              fontSize: '0.78rem',
+                              fontWeight: 700,
+                              cursor: 'pointer',
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '4px',
+                            }}
+                          >
+                            <Play size={12} fill="#1d4ed8" /> Watch
+                          </button>
                           <button
                             onClick={() => handleSyncReel(reel.id)}
                             title="Refresh status from cloud provider"
@@ -2128,6 +2273,423 @@ const AdminDashboardContent: React.FC = () => {
                 <span>Proceed to Review & Authorize</span>
                 <span>➔</span>
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 6. In-App Reel Video Preview Modal (Light Theme) */}
+      {previewReel && (
+        <div
+          onClick={() => setPreviewReel(null)}
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: 'rgba(15, 23, 42, 0.7)',
+            backdropFilter: 'blur(5px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 1050,
+            padding: 'clamp(0.75rem, 3vw, 1.5rem)',
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              backgroundColor: '#ffffff',
+              borderRadius: '20px',
+              maxWidth: '860px',
+              width: '100%',
+              maxHeight: '92vh',
+              display: 'flex',
+              flexDirection: 'column',
+              overflow: 'hidden',
+              boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
+              border: '1px solid #e2e8f0',
+            }}
+          >
+            {/* Header */}
+            <div style={{
+              padding: 'clamp(0.95rem, 2.5vw, 1.25rem) clamp(1rem, 3vw, 1.5rem)',
+              borderBottom: '1px solid #e2e8f0',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '0.75rem',
+              backgroundColor: '#f8fafc',
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', minWidth: 0 }}>
+                <div style={{
+                  backgroundColor: '#fff1f2',
+                  border: '1px solid #fecdd3',
+                  borderRadius: '10px',
+                  padding: '0.5rem',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: '#e11d48',
+                  flexShrink: 0,
+                }}>
+                  <Film size={20} />
+                </div>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                    <h2 style={{ fontSize: '1.1rem', fontWeight: 800, color: '#0f172a', margin: 0 }}>
+                      Reel Moderation Preview
+                    </h2>
+                    <span style={{
+                      backgroundColor: '#ffe4e6',
+                      color: '#be123c',
+                      borderRadius: '6px',
+                      padding: '0.15rem 0.5rem',
+                      fontSize: '0.75rem',
+                      fontWeight: 700,
+                    }}>
+                      Reel #{previewReel.id}
+                    </span>
+                    <span style={{
+                      backgroundColor: previewReel.status === 'PROCESSING' || previewReel.status === 'UPLOADING' ? '#fef3c7' : '#fee2e2',
+                      color: previewReel.status === 'PROCESSING' || previewReel.status === 'UPLOADING' ? '#b45309' : '#dc2626',
+                      borderRadius: '6px',
+                      padding: '0.15rem 0.5rem',
+                      fontSize: '0.72rem',
+                      fontWeight: 700,
+                    }}>
+                      {previewReel.status || 'PENDING_REVIEW'}
+                    </span>
+                  </div>
+                  <p style={{ margin: '0.2rem 0 0', fontSize: '0.8rem', color: '#64748b' }}>
+                    Uploaded by <strong style={{ color: '#334155' }}>{previewReel.user?.name || 'Creator'}</strong> (ID #{previewReel.user?.id || 'N/A'})
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                aria-label="Close reel preview"
+                onClick={() => setPreviewReel(null)}
+                style={{
+                  border: 'none',
+                  backgroundColor: '#f1f5f9',
+                  color: '#64748b',
+                  borderRadius: '50%',
+                  width: '36px',
+                  height: '36px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                  flexShrink: 0,
+                }}
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {/* Body */}
+            <div style={{
+              padding: 'clamp(1rem, 3vw, 1.5rem)',
+              overflowY: 'auto',
+              flex: 1,
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+              gap: '1.25rem',
+              alignItems: 'start',
+            }}>
+              {/* Video Player Container */}
+              <div style={{
+                display: 'flex',
+                justifyContent: 'center',
+              }}>
+                <div style={{
+                  position: 'relative',
+                  width: '100%',
+                  maxWidth: '320px',
+                  aspectRatio: '9 / 16',
+                  maxHeight: '58vh',
+                  backgroundColor: '#0f172a',
+                  borderRadius: '14px',
+                  overflow: 'hidden',
+                  border: '1px solid #cbd5e1',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}>
+                  <video
+                    ref={previewVideoRef}
+                    controls
+                    playsInline
+                    poster={previewReel.thumbnailUrl || undefined}
+                    onLoadedData={() => setIsPreviewLoading(false)}
+                    onCanPlay={() => setIsPreviewLoading(false)}
+                    onError={() => {
+                      setIsPreviewLoading(false);
+                      setPreviewError(
+                        previewReel.status === 'UPLOADING' || previewReel.status === 'PROCESSING'
+                          ? 'This reel is still encoding on the video server. Click "Sync Status" in a moment.'
+                          : 'Could not play the video stream. Try clicking "Sync Status" or check the video source.'
+                      );
+                    }}
+                    style={{
+                      width: '100%',
+                      height: '100%',
+                      objectFit: 'contain',
+                      backgroundColor: '#000000',
+                    }}
+                  />
+
+                  {isPreviewLoading && !previewError && (
+                    <div style={{
+                      position: 'absolute',
+                      inset: 0,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '0.6rem',
+                      backgroundColor: 'rgba(15, 23, 42, 0.65)',
+                      color: '#ffffff',
+                      padding: '1rem',
+                      textAlign: 'center',
+                      pointerEvents: 'none',
+                    }}>
+                      <RefreshCw size={24} />
+                      <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>Loading reel video...</span>
+                    </div>
+                  )}
+
+                  {previewError && (
+                    <div style={{
+                      position: 'absolute',
+                      inset: 0,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '0.75rem',
+                      backgroundColor: 'rgba(15, 23, 42, 0.88)',
+                      color: '#f8fafc',
+                      padding: '1.25rem',
+                      textAlign: 'center',
+                    }}>
+                      <AlertCircle size={28} color="#f59e0b" />
+                      <p style={{ margin: 0, fontSize: '0.85rem', lineHeight: 1.5, color: '#e2e8f0' }}>
+                        {previewError}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => handleSyncReel(previewReel.id)}
+                        style={{
+                          backgroundColor: '#ffffff',
+                          color: '#0f172a',
+                          border: 'none',
+                          borderRadius: '8px',
+                          padding: '0.45rem 0.9rem',
+                          fontSize: '0.8rem',
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '0.4rem',
+                        }}
+                      >
+                        <RefreshCw size={13} /> Sync Status Now
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Reel Details Panel */}
+              <div style={{
+                backgroundColor: '#f8fafc',
+                border: '1px solid #e2e8f0',
+                borderRadius: '14px',
+                padding: '1.15rem',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '0.9rem',
+              }}>
+                <div>
+                  <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                    Category
+                  </span>
+                  <div style={{ marginTop: '0.3rem' }}>
+                    <span style={{
+                      backgroundColor: '#ffe4e6',
+                      color: '#be123c',
+                      padding: '0.25rem 0.65rem',
+                      borderRadius: '6px',
+                      fontSize: '0.78rem',
+                      fontWeight: 700,
+                    }}>
+                      {previewReel.category}
+                    </span>
+                  </div>
+                </div>
+
+                <div>
+                  <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                    Caption
+                  </span>
+                  <p style={{ margin: '0.3rem 0 0', fontSize: '0.92rem', color: '#0f172a', lineHeight: 1.5, fontWeight: 500 }}>
+                    {previewReel.caption}
+                  </p>
+                </div>
+
+                {previewReel.sourceLocation && (
+                  <div>
+                    <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                      Location
+                    </span>
+                    <div style={{ marginTop: '0.25rem', fontSize: '0.86rem', color: '#334155', fontWeight: 600 }}>
+                      {previewReel.sourceLocation}
+                    </div>
+                  </div>
+                )}
+
+                {typeof previewReel.durationSec === 'number' && previewReel.durationSec > 0 && (
+                  <div>
+                    <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                      Duration
+                    </span>
+                    <div style={{ marginTop: '0.25rem', fontSize: '0.86rem', color: '#334155', fontWeight: 600 }}>
+                      {previewReel.durationSec} seconds
+                    </div>
+                  </div>
+                )}
+
+                {previewReel.supplierLink && (
+                  <div>
+                    <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                      Supporting / Supplier Link
+                    </span>
+                    <div style={{ marginTop: '0.25rem' }}>
+                      <a
+                        href={previewReel.supplierLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{
+                          fontSize: '0.85rem',
+                          color: '#2563eb',
+                          fontWeight: 600,
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '0.3rem',
+                          wordBreak: 'break-all',
+                        }}
+                      >
+                        Open Link <ExternalLink size={13} />
+                      </a>
+                    </div>
+                  </div>
+                )}
+
+                <div style={{
+                  backgroundColor: '#eff6ff',
+                  border: '1px solid #bfdbfe',
+                  borderRadius: '10px',
+                  padding: '0.75rem 0.9rem',
+                  fontSize: '0.8rem',
+                  color: '#1e3a8a',
+                  lineHeight: 1.45,
+                }}>
+                  Watch the uploaded reel completely to check audio, video quality, and community guidelines before publishing it live.
+                </div>
+              </div>
+            </div>
+
+            {/* Footer */}
+            <div style={{
+              padding: 'clamp(0.85rem, 2.5vw, 1.1rem) clamp(1rem, 3vw, 1.5rem)',
+              borderTop: '1px solid #e2e8f0',
+              backgroundColor: '#f8fafc',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: '0.75rem',
+              flexWrap: 'wrap',
+            }}>
+              <button
+                type="button"
+                onClick={() => handleSyncReel(previewReel.id)}
+                style={{
+                  backgroundColor: '#ffffff',
+                  border: '1px solid #cbd5e1',
+                  color: '#334155',
+                  padding: '0.55rem 1rem',
+                  borderRadius: '10px',
+                  fontWeight: 600,
+                  fontSize: '0.84rem',
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.4rem',
+                }}
+              >
+                <RefreshCw size={14} /> Sync Status
+              </button>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  onClick={() => setPreviewReel(null)}
+                  style={{
+                    backgroundColor: '#ffffff',
+                    border: '1px solid #cbd5e1',
+                    color: '#475569',
+                    padding: '0.55rem 1rem',
+                    borderRadius: '10px',
+                    fontWeight: 600,
+                    fontSize: '0.84rem',
+                    cursor: 'pointer',
+                  }}
+                >
+                  Close
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleRejectReel(previewReel.id)}
+                  style={{
+                    backgroundColor: '#ef4444',
+                    color: '#ffffff',
+                    border: 'none',
+                    borderRadius: '10px',
+                    padding: '0.55rem 1.05rem',
+                    fontSize: '0.84rem',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.4rem',
+                  }}
+                >
+                  <ThumbsDown size={14} /> Reject
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleApproveReel(previewReel.id)}
+                  style={{
+                    backgroundColor: '#10b981',
+                    color: '#ffffff',
+                    border: 'none',
+                    borderRadius: '10px',
+                    padding: '0.55rem 1.15rem',
+                    fontSize: '0.84rem',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.4rem',
+                    boxShadow: '0 2px 4px rgba(16, 185, 129, 0.25)',
+                  }}
+                >
+                  <ThumbsUp size={14} /> Approve (Live)
+                </button>
+              </div>
             </div>
           </div>
         </div>

@@ -32,6 +32,7 @@ import { connectionService } from '../services/connectionService';
 import { messageService } from '../services/messageService';
 import { notificationService } from '../services/notificationService';
 import { searchService, SearchResultItem } from '../services/searchService';
+import hopLogo from '../assets/hop-logo.jpg';
 
 export const Navbar: React.FC = () => {
   const { user, isAuthenticated, logout, hasRole } = useAuth();
@@ -193,13 +194,21 @@ export const Navbar: React.FC = () => {
               style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', textDecoration: 'none' }}
             >
               <img
-                src="/hop-logo.jpg"
+                src={hopLogo}
                 alt="HOP Admin"
+                onError={(e) => {
+                  const img = e.currentTarget;
+                  if (!img.dataset.fallback) {
+                    img.dataset.fallback = '1';
+                    img.src = '/hop-logo.jpg';
+                  }
+                }}
                 style={{
                   width: '38px',
                   height: '38px',
                   borderRadius: '10px',
-                  objectFit: 'cover',
+                  objectFit: 'contain',
+                  backgroundColor: '#f3f7fc',
                   boxShadow: '0 2px 6px rgba(0,0,0,0.1)',
                   border: '1px solid #e2e8f0',
                 }}
@@ -420,13 +429,21 @@ export const Navbar: React.FC = () => {
         <div className="navbar-container">
           <Link to="/" className="navbar-brand" style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', textDecoration: 'none' }}>
             <img
-              src="/hop-logo.jpg"
+              src={hopLogo}
               alt="HOP - Hope Of People"
+              onError={(e) => {
+                const img = e.currentTarget;
+                if (!img.dataset.fallback) {
+                  img.dataset.fallback = '1';
+                  img.src = '/hop-logo.jpg';
+                }
+              }}
               style={{
                 width: '38px',
                 height: '38px',
                 borderRadius: '8px',
-                objectFit: 'cover',
+                objectFit: 'contain',
+                backgroundColor: '#f3f7fc',
                 boxShadow: '0 2px 6px rgba(0,0,0,0.12)',
               }}
             />
