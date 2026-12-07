@@ -340,7 +340,7 @@ export const CreateStoryModal: React.FC<Props> = ({ isOpen, onClose, onStoryCrea
               style={{
                 background: '#dbeafe',
                 borderColor: '#93c5fd',
-                color: '#1e3a8a',
+                color: '#000000',
                 fontWeight: 400,
                 display: 'inline-flex',
                 alignItems: 'center',
