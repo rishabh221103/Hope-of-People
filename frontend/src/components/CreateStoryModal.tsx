@@ -335,11 +335,13 @@ export const CreateStoryModal: React.FC<Props> = ({ isOpen, onClose, onStoryCrea
             </button>
             <button
               type="submit"
-              className="btn btn-primary"
+              className="btn"
               disabled={isLoading || isOverLimit}
               style={{
-                background: '#dc2626',
-                borderColor: '#dc2626',
+                background: '#dbeafe',
+                borderColor: '#93c5fd',
+                color: '#1e3a8a',
+                fontWeight: 700,
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '0.5rem',
