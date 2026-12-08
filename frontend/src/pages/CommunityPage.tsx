@@ -163,7 +163,7 @@ export const CommunityPage: React.FC = () => {
       {/* Hero Header */}
       <div
         style={{
-          background: 'linear-gradient(135deg, #1e3a8a 0%, #2563eb 50%, #3b82f6 100%)',
+          background: '#2EC5CA',
           color: '#ffffff',
           padding: '3rem 1.5rem',
           textAlign: 'center',
@@ -191,7 +191,7 @@ export const CommunityPage: React.FC = () => {
           <h1 style={{ fontSize: '2.4rem', fontWeight: 800, margin: '0 0 0.75rem 0', letterSpacing: '-0.025em' }}>
             HOP Community Forum & Discussion Wall
           </h1>
-          <p style={{ fontSize: '1.05rem', color: '#bfdbfe', margin: '0 0 1.75rem 0', lineHeight: 1.5 }}>
+          <p style={{ fontSize: '1.05rem', color: '#ffffff', opacity: 0.95, margin: '0 0 1.75rem 0', lineHeight: 1.5 }}>
             Ask health questions, lend or request medical equipment, share study guidance, and exchange micro-enterprise tips.
           </p>
 
@@ -209,7 +209,7 @@ export const CommunityPage: React.FC = () => {
                 alignItems: 'center',
                 gap: '0.5rem',
                 backgroundColor: '#ffffff',
-                color: '#1d4ed8',
+                color: '#007a7e',
                 border: 'none',
                 borderRadius: '10px',
                 padding: '0.75rem 1.5rem',
