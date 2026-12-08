@@ -299,37 +299,20 @@ export const AssistanceRequestPage: React.FC = () => {
             <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', margin: '0 0 0.6rem' }}>
               Set the total financial threshold required for your assistance initiative. Donors will contribute toward this exact limit.
             </p>
-            <div style={{ position: 'relative' }}>
-              <span
-                style={{
-                  position: 'absolute',
-                  left: '14px',
-                  top: '50%',
-                  transform: 'translateY(-50%)',
-                  fontWeight: 700,
-                  fontSize: '1.1rem',
-                  color: 'var(--secondary)',
-                }}
-              >
-                $
-              </span>
-              <input
-                type="number"
-                step="0.01"
-                min="5"
-                required
-                placeholder="e.g. 1500.00"
-                value={targetAmount}
-                onChange={(e) => setTargetAmount(e.target.value)}
-                className="form-control"
-                style={{
-                  paddingLeft: '32px',
-                  fontSize: '1.1rem',
-                  fontWeight: 700,
-                  color: 'var(--accent)',
-                }}
-              />
-            </div>
+            <input
+              type="number"
+              step="0.01"
+              min="5"
+              required
+              placeholder="e.g. 1500.00"
+              value={targetAmount}
+              onChange={(e) => setTargetAmount(e.target.value)}
+              className="form-control"
+              style={{
+                fontWeight: targetAmount ? 700 : 400,
+                color: 'var(--accent)',
+              }}
+            />
           </div>
 
           {/* Detailed Description */}

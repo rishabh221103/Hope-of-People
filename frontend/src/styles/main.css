@@ -597,6 +597,12 @@ a:hover {
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
+.form-control::placeholder {
+  color: #64748b;
+  opacity: 0.5;
+  font-weight: 400;
+}
+
 .form-control:focus {
   outline: none;
   border-color: var(--primary);
