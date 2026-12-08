@@ -41,26 +41,110 @@ export const AssistanceRequestPage: React.FC = () => {
   const [longitude, setLongitude] = useState<number | undefined>(undefined);
   const [locDetecting, setLocDetecting] = useState(false);
   const [locDetectedMsg, setLocDetectedMsg] = useState<string | null>(null);
+  const [locErrorMsg, setLocErrorMsg] = useState<string | null>(null);
+
+  const reverseGeocodeCoordinates = async (lat: number, lon: number) => {
+    let detectedCity = '';
+    let detectedState = '';
+    let detectedPostal = '';
+
+    const fetchWithTimeout = async (url: string, headers?: Record<string, string>) => {
+      const controller = new AbortController();
+      const timer = window.setTimeout(() => controller.abort(), 5000);
+      try {
+        const res = await fetch(url, { signal: controller.signal, headers });
+        if (!res.ok) return null;
+        return await res.json();
+      } catch {
+        return null;
+      } finally {
+        window.clearTimeout(timer);
+      }
+    };
+
+    // Primary: OpenStreetMap Nominatim (provides detailed PIN/postal codes globally)
+    const osm = await fetchWithTimeout(
+      `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}&addressdetails=1`,
+      { Accept: 'application/json', 'Accept-Language': 'en' }
+    );
+    if (osm?.address) {
+      const addr = osm.address;
+      detectedCity =
+        addr.city ||
+        addr.town ||
+        addr.village ||
+        addr.municipality ||
+        addr.suburb ||
+        addr.city_district ||
+        addr.county ||
+        addr.state_district ||
+        '';
+      detectedState = addr.state || addr.region || '';
+      detectedPostal = addr.postcode || '';
+    }
+
+    // Fallback: BigDataCloud client reverse geocoder for any missing fields
+    if (!detectedCity || !detectedState || !detectedPostal) {
+      const bdc = await fetchWithTimeout(
+        `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&localityLanguage=en`
+      );
+      if (bdc) {
+        if (!detectedCity) detectedCity = bdc.city || bdc.locality || '';
+        if (!detectedState) detectedState = bdc.principalSubdivision || '';
+        if (!detectedPostal) detectedPostal = bdc.postcode || '';
+      }
+    }
+
+    return {
+      city: detectedCity.trim(),
+      state: detectedState.trim(),
+      postalCode: detectedPostal.trim(),
+    };
+  };
 
   const handleDetectLocation = () => {
     if (!navigator.geolocation) {
-      setLocDetectedMsg('Geolocation not supported by your browser.');
+      setLocDetectedMsg(null);
+      setLocErrorMsg('Geolocation is not supported by your browser.');
       return;
     }
     setLocDetecting(true);
     setLocDetectedMsg(null);
+    setLocErrorMsg(null);
     navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setLatitude(pos.coords.latitude);
-        setLongitude(pos.coords.longitude);
-        setLocDetecting(false);
-        setLocDetectedMsg(`GPS Coordinates pinned: ${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`);
+      async (pos) => {
+        const lat = pos.coords.latitude;
+        const lon = pos.coords.longitude;
+        setLatitude(lat);
+        setLongitude(lon);
+        setLocDetectedMsg(`GPS Coordinates pinned: ${lat.toFixed(4)}, ${lon.toFixed(4)} — resolving city, state & postal code...`);
+
+        try {
+          const resolved = await reverseGeocodeCoordinates(lat, lon);
+          if (resolved.city) setCity(resolved.city);
+          if (resolved.state) setStateName(resolved.state);
+          if (resolved.postalCode) setPostalCode(resolved.postalCode);
+
+          const filledParts = [resolved.city, resolved.state, resolved.postalCode].filter(Boolean);
+          if (filledParts.length > 0) {
+            setLocDetectedMsg(
+              `GPS Coordinates pinned: ${lat.toFixed(4)}, ${lon.toFixed(4)} • Auto-filled: ${filledParts.join(', ')}`
+            );
+          } else {
+            setLocDetectedMsg(
+              `GPS Coordinates pinned: ${lat.toFixed(4)}, ${lon.toFixed(4)} (Could not auto-fill address details — you can enter them below)`
+            );
+          }
+        } finally {
+          setLocDetecting(false);
+        }
       },
       () => {
         setLocDetecting(false);
-        setLocDetectedMsg('Could not detect GPS coordinates. You can type your City and State below.');
+        setLocDetectedMsg(null);
+        setLocErrorMsg('Could not detect GPS coordinates. Please allow location access or type your City, State, and Postal Code below.');
       },
-      { timeout: 8000 }
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
     );
   };
 
@@ -363,6 +447,12 @@ export const AssistanceRequestPage: React.FC = () => {
             {locDetectedMsg && (
               <div style={{ fontSize: '0.8rem', fontWeight: 600, color: '#059669', marginBottom: '0.75rem' }}>
                 ✓ {locDetectedMsg}
+              </div>
+            )}
+
+            {locErrorMsg && (
+              <div style={{ fontSize: '0.8rem', fontWeight: 600, color: '#dc2626', marginBottom: '0.75rem' }}>
+                {locErrorMsg}
               </div>
             )}
 
