@@ -288,8 +288,8 @@ export const CreateReelModal: React.FC<CreateReelModalProps> = ({
       padding: '1rem',
     }}>
       <div style={{
-        backgroundColor: '#0f172a',
-        border: '1px solid #1e293b',
+        backgroundColor: '#ffffff',
+        border: '1px solid #e2e8f0',
         borderRadius: '20px',
         width: '100%',
         maxWidth: '560px',
@@ -297,19 +297,20 @@ export const CreateReelModal: React.FC<CreateReelModalProps> = ({
         display: 'flex',
         flexDirection: 'column',
         overflow: 'hidden',
-        boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.75)',
+        boxShadow: '0 25px 50px -12px rgba(15, 23, 42, 0.25)',
       }}>
         {/* Header */}
         <div style={{
           padding: '1.25rem 1.5rem',
-          borderBottom: '1px solid #1e293b',
+          borderBottom: '1px solid #e2e8f0',
+          backgroundColor: '#ffffff',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
             <div style={{
-              background: 'linear-gradient(135deg, #ec4899 0%, #f43f5e 100%)',
+              backgroundColor: '#142D4E',
               padding: '0.45rem',
               borderRadius: '10px',
               display: 'flex',
@@ -319,10 +320,10 @@ export const CreateReelModal: React.FC<CreateReelModalProps> = ({
               <Film size={20} color="#ffffff" />
             </div>
             <div>
-              <h2 style={{ fontSize: '1.15rem', fontWeight: 800, margin: 0, color: '#ffffff' }}>
+              <h2 style={{ fontSize: '1.15rem', fontWeight: 800, margin: 0, color: '#0f172a' }}>
                 Upload Impact Reel
               </h2>
-              <p style={{ fontSize: '0.75rem', color: '#94a3b8', margin: 0 }}>
+              <p style={{ fontSize: '0.75rem', color: '#64748b', margin: 0 }}>
                 Share video proof, source updates, or inspiring stories of recovery
               </p>
             </div>
@@ -332,7 +333,7 @@ export const CreateReelModal: React.FC<CreateReelModalProps> = ({
             style={{
               background: 'none',
               border: 'none',
-              color: '#94a3b8',
+              color: '#64748b',
               cursor: 'pointer',
               padding: '4px',
             }}
@@ -349,14 +350,15 @@ export const CreateReelModal: React.FC<CreateReelModalProps> = ({
           flexDirection: 'column',
           gap: '1rem',
           flex: 1,
+          backgroundColor: '#ffffff',
         }}>
           {error && (
             <div style={{
-              backgroundColor: 'rgba(239, 68, 68, 0.15)',
-              border: '1px solid rgba(239, 68, 68, 0.3)',
+              backgroundColor: '#fef2f2',
+              border: '1px solid #fecaca',
               borderRadius: '12px',
               padding: '0.75rem 1rem',
-              color: '#f87171',
+              color: '#b91c1c',
               fontSize: '0.82rem',
               display: 'flex',
               alignItems: 'center',
@@ -371,15 +373,12 @@ export const CreateReelModal: React.FC<CreateReelModalProps> = ({
                 <button
                   type="button"
                   onClick={handleRetry}
+                  className="btn btn-primary btn-sm"
                   style={{
-                    backgroundColor: '#f43f5e',
-                    border: 'none',
                     borderRadius: '6px',
-                    color: '#ffffff',
                     padding: '0.3rem 0.6rem',
                     fontSize: '0.75rem',
                     fontWeight: 600,
-                    cursor: 'pointer',
                     display: 'flex',
                     alignItems: 'center',
                     gap: '0.3rem',
@@ -394,11 +393,11 @@ export const CreateReelModal: React.FC<CreateReelModalProps> = ({
 
           {successMessage && (
             <div style={{
-              backgroundColor: 'rgba(16, 185, 129, 0.15)',
-              border: '1px solid rgba(16, 185, 129, 0.35)',
+              backgroundColor: '#f0fdf4',
+              border: '1px solid #bbf7d0',
               borderRadius: '12px',
               padding: '0.75rem 1rem',
-              color: '#34d399',
+              color: '#15803d',
               fontSize: '0.82rem',
               display: 'flex',
               alignItems: 'center',
@@ -411,23 +410,23 @@ export const CreateReelModal: React.FC<CreateReelModalProps> = ({
 
           {loading && (
             <div style={{
-              backgroundColor: 'rgba(30, 41, 59, 0.6)',
-              border: '1px solid #334155',
+              backgroundColor: '#f8fafc',
+              border: '1px solid #e2e8f0',
               borderRadius: '12px',
               padding: '0.75rem 1rem',
             }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: '#cbd5e1', marginBottom: '6px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: '#334155', marginBottom: '6px' }}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                  <Loader2 size={13} className="animate-spin" color="#f43f5e" />
+                  <Loader2 size={13} className="animate-spin" color="#142D4E" />
                   {uploadStatusText || 'Uploading...'}
                 </span>
-                {uploadProgress > 0 && <span style={{ fontWeight: 700, color: '#f43f5e' }}>{uploadProgress}%</span>}
+                {uploadProgress > 0 && <span style={{ fontWeight: 700, color: '#142D4E' }}>{uploadProgress}%</span>}
               </div>
-              <div style={{ width: '100%', height: '6px', backgroundColor: '#1e293b', borderRadius: '3px', overflow: 'hidden' }}>
+              <div style={{ width: '100%', height: '6px', backgroundColor: '#e2e8f0', borderRadius: '3px', overflow: 'hidden' }}>
                 <div style={{
                   width: `${uploadProgress > 0 ? uploadProgress : 15}%`,
                   height: '100%',
-                  background: 'linear-gradient(90deg, #ec4899 0%, #f43f5e 100%)',
+                  backgroundColor: '#142D4E',
                   transition: 'width 0.2s ease',
                 }} />
               </div>
@@ -436,11 +435,11 @@ export const CreateReelModal: React.FC<CreateReelModalProps> = ({
 
           {!isAuthenticated && (
             <div style={{
-              backgroundColor: 'rgba(234, 179, 8, 0.12)',
-              border: '1px solid rgba(234, 179, 8, 0.35)',
+              backgroundColor: '#fefce8',
+              border: '1px solid #fde047',
               borderRadius: '12px',
               padding: '0.75rem 1rem',
-              color: '#fde047',
+              color: '#854d0e',
               fontSize: '0.82rem',
               display: 'flex',
               alignItems: 'center',
@@ -454,29 +453,26 @@ export const CreateReelModal: React.FC<CreateReelModalProps> = ({
           {/* Mode Switcher */}
           <div style={{
             display: 'flex',
-            backgroundColor: 'rgba(30, 41, 59, 0.6)',
+            backgroundColor: '#f8fafc',
+            border: '1px solid #e2e8f0',
             padding: '4px',
             borderRadius: '12px',
-            gap: '4px',
+            gap: '6px',
           }}>
             <button
               type="button"
               onClick={() => setActiveTab('upload')}
+              className={`btn ${activeTab === 'upload' ? 'btn-primary' : 'btn-secondary'}`}
               style={{
                 flex: 1,
                 padding: '0.55rem',
-                border: 'none',
                 borderRadius: '8px',
-                backgroundColor: activeTab === 'upload' ? '#f43f5e' : 'transparent',
-                color: activeTab === 'upload' ? '#ffffff' : '#94a3b8',
                 fontSize: '0.8rem',
                 fontWeight: 600,
-                cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: '0.4rem',
-                transition: 'all 0.15s ease',
               }}
             >
               <Upload size={14} />
@@ -485,21 +481,17 @@ export const CreateReelModal: React.FC<CreateReelModalProps> = ({
             <button
               type="button"
               onClick={() => setActiveTab('url')}
+              className={`btn ${activeTab === 'url' ? 'btn-primary' : 'btn-secondary'}`}
               style={{
                 flex: 1,
                 padding: '0.55rem',
-                border: 'none',
                 borderRadius: '8px',
-                backgroundColor: activeTab === 'url' ? '#f43f5e' : 'transparent',
-                color: activeTab === 'url' ? '#ffffff' : '#94a3b8',
                 fontSize: '0.8rem',
                 fontWeight: 600,
-                cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: '0.4rem',
-                transition: 'all 0.15s ease',
               }}
             >
               <Video size={14} />
@@ -510,11 +502,11 @@ export const CreateReelModal: React.FC<CreateReelModalProps> = ({
           {/* File Picker */}
           {activeTab === 'upload' ? (
             <div>
-              <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: '#cbd5e1', marginBottom: '0.4rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+              <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: '#334155', marginBottom: '0.4rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                 Select Video File (MP4 or WebM • Max 100MB)
               </label>
               <label style={{
-                border: '2px dashed #334155',
+                border: '2px dashed #cbd5e1',
                 borderRadius: '14px',
                 padding: '1.5rem',
                 display: 'flex',
@@ -522,7 +514,7 @@ export const CreateReelModal: React.FC<CreateReelModalProps> = ({
                 alignItems: 'center',
                 justifyContent: 'center',
                 cursor: 'pointer',
-                backgroundColor: 'rgba(15, 23, 42, 0.4)',
+                backgroundColor: '#f8fafc',
                 transition: 'border-color 0.2s ease',
               }}>
                 <input
@@ -538,12 +530,12 @@ export const CreateReelModal: React.FC<CreateReelModalProps> = ({
                       style={{ maxHeight: '160px', borderRadius: '10px', objectFit: 'contain', backgroundColor: '#000000' }}
                       controls
                     />
-                    <span style={{ fontSize: '0.75rem', color: '#f43f5e', fontWeight: 600 }}>Click to replace file</span>
+                    <span style={{ fontSize: '0.75rem', color: '#142D4E', fontWeight: 600 }}>Click to replace file</span>
                   </div>
                 ) : (
                   <>
                     <Upload size={32} color="#64748b" style={{ marginBottom: '0.5rem' }} />
-                    <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#f1f5f9' }}>Click to select vertical video</span>
+                    <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#0f172a' }}>Click to select vertical video</span>
                     <span style={{ fontSize: '0.72rem', color: '#64748b', marginTop: '0.2rem' }}>MP4 or WebM up to 100MB</span>
                   </>
                 )}
@@ -551,7 +543,7 @@ export const CreateReelModal: React.FC<CreateReelModalProps> = ({
             </div>
           ) : (
             <div>
-              <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: '#cbd5e1', marginBottom: '0.4rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+              <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: '#334155', marginBottom: '0.4rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                 Video Direct URL (MP4 / WebM)
               </label>
               <input
@@ -561,12 +553,12 @@ export const CreateReelModal: React.FC<CreateReelModalProps> = ({
                 placeholder="https://example.com/videos/impact-story.mp4"
                 style={{
                   width: '100%',
-                  backgroundColor: '#1e293b',
-                  border: '1px solid #334155',
+                  backgroundColor: '#ffffff',
+                  border: '1px solid #cbd5e1',
                   borderRadius: '10px',
                   padding: '0.65rem 0.85rem',
                   fontSize: '0.82rem',
-                  color: '#ffffff',
+                  color: '#0f172a',
                   outline: 'none',
                 }}
               />
@@ -575,7 +567,7 @@ export const CreateReelModal: React.FC<CreateReelModalProps> = ({
 
           {/* Caption */}
           <div>
-            <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: '#cbd5e1', marginBottom: '0.4rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+            <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: '#334155', marginBottom: '0.4rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
               Caption & Impact Story *
             </label>
             <textarea
@@ -585,12 +577,12 @@ export const CreateReelModal: React.FC<CreateReelModalProps> = ({
               placeholder="Tell viewers what this video showcases (e.g. 'Prosthetic limb delivery and mobility training in Pune workshop')..."
               style={{
                 width: '100%',
-                backgroundColor: '#1e293b',
-                border: '1px solid #334155',
+                backgroundColor: '#ffffff',
+                border: '1px solid #cbd5e1',
                 borderRadius: '10px',
                 padding: '0.65rem 0.85rem',
                 fontSize: '0.82rem',
-                color: '#ffffff',
+                color: '#0f172a',
                 outline: 'none',
                 resize: 'none',
               }}
@@ -600,7 +592,7 @@ export const CreateReelModal: React.FC<CreateReelModalProps> = ({
           {/* Category & Location */}
           <div className="grid-2" style={{ gap: '0.75rem' }}>
             <div>
-              <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: '#cbd5e1', marginBottom: '0.4rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+              <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 700, color: '#334155', marginBottom: '0.4rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                 Category
               </label>
               <select
@@ -608,12 +600,12 @@ export const CreateReelModal: React.FC<CreateReelModalProps> = ({
                 onChange={(e) => setCategory(e.target.value)}
                 style={{
                   width: '100%',
-                  backgroundColor: '#1e293b',
-                  border: '1px solid #334155',
+                  backgroundColor: '#ffffff',
+                  border: '1px solid #cbd5e1',
                   borderRadius: '10px',
                   padding: '0.65rem 0.75rem',
                   fontSize: '0.8rem',
-                  color: '#ffffff',
+                  color: '#0f172a',
                   outline: 'none',
                 }}
               >
@@ -626,8 +618,8 @@ export const CreateReelModal: React.FC<CreateReelModalProps> = ({
             </div>
 
             <div>
-              <label style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.75rem', fontWeight: 700, color: '#cbd5e1', marginBottom: '0.4rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                <MapPin size={13} color="#f43f5e" />
+              <label style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.75rem', fontWeight: 700, color: '#334155', marginBottom: '0.4rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                <MapPin size={13} color="#142D4E" />
                 <span>Location (Optional)</span>
               </label>
               <input
@@ -637,12 +629,12 @@ export const CreateReelModal: React.FC<CreateReelModalProps> = ({
                 placeholder="e.g. Pune, MH"
                 style={{
                   width: '100%',
-                  backgroundColor: '#1e293b',
-                  border: '1px solid #334155',
+                  backgroundColor: '#ffffff',
+                  border: '1px solid #cbd5e1',
                   borderRadius: '10px',
                   padding: '0.65rem 0.75rem',
                   fontSize: '0.8rem',
-                  color: '#ffffff',
+                  color: '#0f172a',
                   outline: 'none',
                 }}
               />
@@ -654,8 +646,8 @@ export const CreateReelModal: React.FC<CreateReelModalProps> = ({
             display: 'flex',
             alignItems: 'flex-start',
             gap: '0.75rem',
-            backgroundColor: 'rgba(15, 23, 42, 0.85)',
-            border: '1px solid rgba(16, 185, 129, 0.35)',
+            backgroundColor: '#f0fdf4',
+            border: '1px solid #bbf7d0',
             borderRadius: '12px',
             padding: '0.85rem 1rem',
           }}>
@@ -669,12 +661,12 @@ export const CreateReelModal: React.FC<CreateReelModalProps> = ({
                 width: '16px',
                 height: '16px',
                 cursor: 'pointer',
-                accentColor: '#f43f5e',
+                accentColor: '#142D4E',
                 flexShrink: 0,
               }}
             />
-            <label htmlFor="consentGiven" style={{ fontSize: '0.78rem', color: '#e2e8f0', lineHeight: 1.45, cursor: 'pointer' }}>
-              <span style={{ fontWeight: 700, color: '#34d399', display: 'flex', alignItems: 'center', gap: '0.3rem', marginBottom: '2px' }}>
+            <label htmlFor="consentGiven" style={{ fontSize: '0.78rem', color: '#334155', lineHeight: 1.45, cursor: 'pointer' }}>
+              <span style={{ fontWeight: 700, color: '#15803d', display: 'flex', alignItems: 'center', gap: '0.3rem', marginBottom: '2px' }}>
                 <ShieldCheck size={14} /> Dignity & Consent Confirmation:
               </span>
               I confirm that this video does not expose personal, medical, or vulnerable details of assistance beneficiaries without their explicit consent, and complies with HOP dignity standards.
@@ -685,11 +677,11 @@ export const CreateReelModal: React.FC<CreateReelModalProps> = ({
         {/* Footer */}
         <div style={{
           padding: '1rem 1.5rem',
-          borderTop: '1px solid #1e293b',
+          borderTop: '1px solid #e2e8f0',
           display: 'flex',
           justifyContent: 'flex-end',
           gap: '0.75rem',
-          backgroundColor: '#090d16',
+          backgroundColor: '#ffffff',
         }}>
           <button
             type="button"

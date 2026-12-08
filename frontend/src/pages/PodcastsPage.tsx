@@ -554,13 +554,7 @@ export const PodcastsPage: React.FC = () => {
             </button>
           </div>
         ) : (
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 290px), 1fr))',
-              gap: '1.25rem',
-            }}
-          >
+          <div className="podcast-grid">
             {podcasts.map((podcast) => {
               const isThisPlaying = currentTrack?.id === podcast.id && isPlaying;
               const isAuthor = user?.email === podcast.creatorEmail;
@@ -571,11 +565,12 @@ export const PodcastsPage: React.FC = () => {
                   key={podcast.id}
                   style={{
                     backgroundColor: '#ffffff',
-                    borderRadius: '16px',
+                    borderRadius: '12px',
                     border: '1px solid #e2e8f0',
                     overflow: 'hidden',
                     display: 'flex',
                     flexDirection: 'column',
+                    minWidth: 0,
                     boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
                     transition: 'border-color 0.15s ease, box-shadow 0.15s ease',
                   }}
@@ -589,7 +584,7 @@ export const PodcastsPage: React.FC = () => {
                   }}
                 >
                   {/* Card Cover & Header */}
-                  <div style={{ position: 'relative', height: '160px', backgroundColor: '#1e1b4b' }}>
+                  <div style={{ position: 'relative', height: '115px', backgroundColor: '#1e1b4b' }}>
                     {podcast.coverImageUrl ? (
                       <img
                         src={podcast.coverImageUrl}
@@ -607,7 +602,7 @@ export const PodcastsPage: React.FC = () => {
                           color: '#c7d2fe',
                         }}
                       >
-                        <Radio size={48} />
+                        <Radio size={36} />
                       </div>
                     )}
 
@@ -615,34 +610,38 @@ export const PodcastsPage: React.FC = () => {
                     <span
                       style={{
                         position: 'absolute',
-                        bottom: '10px',
-                        right: '10px',
+                        bottom: '8px',
+                        right: '8px',
                         backgroundColor: 'rgba(15, 23, 42, 0.8)',
                         color: '#ffffff',
-                        padding: '0.2rem 0.55rem',
+                        padding: '0.15rem 0.45rem',
                         borderRadius: '6px',
-                        fontSize: '0.72rem',
+                        fontSize: '0.68rem',
                         fontWeight: 600,
                         display: 'flex',
                         alignItems: 'center',
-                        gap: '0.25rem',
+                        gap: '0.2rem',
                         backdropFilter: 'blur(4px)',
                       }}
                     >
-                      <Clock size={12} /> {formatDuration(podcast.durationSeconds)}
+                      <Clock size={11} /> {formatDuration(podcast.durationSeconds)}
                     </span>
 
                     {/* Category Pill */}
                     <span
                       style={{
                         position: 'absolute',
-                        top: '10px',
-                        left: '10px',
-                        backgroundColor: 'rgba(255, 255, 255, 0.9)',
-                        color: '#312e81',
-                        padding: '0.2rem 0.55rem',
+                        top: '8px',
+                        left: '8px',
+                        maxWidth: 'calc(100% - 16px)',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
+                        backgroundColor: 'rgba(255, 255, 255, 0.92)',
+                        color: '#142D4E',
+                        padding: '0.15rem 0.45rem',
                         borderRadius: '6px',
-                        fontSize: '0.72rem',
+                        fontSize: '0.68rem',
                         fontWeight: 700,
                         backdropFilter: 'blur(4px)',
                       }}
@@ -656,49 +655,53 @@ export const PodcastsPage: React.FC = () => {
                       className="btn btn-primary"
                       style={{
                         position: 'absolute',
-                        bottom: '10px',
-                        left: '10px',
-                        width: '42px',
-                        height: '42px',
+                        bottom: '8px',
+                        left: '8px',
+                        width: '34px',
+                        height: '34px',
                         padding: 0,
                         borderRadius: '50%',
                         boxShadow: '0 4px 10px rgba(0,0,0,0.3)',
                       }}
                     >
                       {isThisPlaying ? (
-                        <Pause size={18} fill="#ffffff" />
+                        <Pause size={15} fill="#ffffff" />
                       ) : (
-                        <Play size={18} fill="#ffffff" style={{ marginLeft: '2px' }} />
+                        <Play size={15} fill="#ffffff" style={{ marginLeft: '2px' }} />
                       )}
                     </button>
                   </div>
 
                   {/* Body Content */}
-                  <div style={{ padding: '1.25rem', flex: 1, display: 'flex', flexDirection: 'column' }}>
+                  <div style={{ padding: '0.85rem', flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
                     <h3
                       style={{
-                        fontSize: '1.05rem',
+                        fontSize: '0.92rem',
                         fontWeight: 700,
                         color: '#0f172a',
-                        margin: '0 0 0.35rem 0',
-                        lineHeight: 1.35,
+                        margin: '0 0 0.25rem 0',
+                        lineHeight: 1.3,
+                        display: '-webkit-box',
+                        WebkitLineClamp: 2,
+                        WebkitBoxOrient: 'vertical',
+                        overflow: 'hidden',
                       }}
                     >
                       {podcast.title}
                     </h3>
 
-                    <div style={{ fontSize: '0.78rem', color: '#64748b', marginBottom: '0.65rem' }}>
+                    <div style={{ fontSize: '0.72rem', color: '#64748b', marginBottom: '0.45rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       Hosted by <strong>{podcast.hostName}</strong> {podcast.guestName ? `• Guest: ${podcast.guestName}` : ''}
                     </div>
 
                     <p
                       style={{
-                        fontSize: '0.85rem',
+                        fontSize: '0.78rem',
                         color: '#475569',
-                        margin: '0 0 1rem 0',
-                        lineHeight: 1.5,
+                        margin: '0 0 0.7rem 0',
+                        lineHeight: 1.4,
                         display: '-webkit-box',
-                        WebkitLineClamp: 3,
+                        WebkitLineClamp: 2,
                         WebkitBoxOrient: 'vertical',
                         overflow: 'hidden',
                         flex: 1,
@@ -714,16 +717,16 @@ export const PodcastsPage: React.FC = () => {
                           backgroundColor: '#f0fdf4',
                           border: '1px solid #bbf7d0',
                           borderRadius: '8px',
-                          padding: '0.45rem 0.75rem',
-                          marginBottom: '0.85rem',
+                          padding: '0.35rem 0.55rem',
+                          marginBottom: '0.65rem',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'space-between',
-                          gap: '0.5rem',
+                          gap: '0.35rem',
                         }}
                       >
-                        <div style={{ fontSize: '0.78rem', color: '#166534', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                          Linked Cause: {podcast.assistanceRequestTitle}
+                        <div style={{ fontSize: '0.7rem', color: '#166534', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          {podcast.assistanceRequestTitle}
                         </div>
                         <button
                           onClick={(e) => handleSupportCause(e, podcast.assistanceRequestId!)}
@@ -732,14 +735,15 @@ export const PodcastsPage: React.FC = () => {
                             color: '#ffffff',
                             border: 'none',
                             borderRadius: '6px',
-                            padding: '0.2rem 0.6rem',
-                            fontSize: '0.72rem',
+                            padding: '0.18rem 0.45rem',
+                            fontSize: '0.68rem',
                             fontWeight: 700,
                             cursor: 'pointer',
                             whiteSpace: 'nowrap',
+                            flexShrink: 0,
                           }}
                         >
-                          Support ($)
+                          Support
                         </button>
                       </div>
                     )}
@@ -751,51 +755,51 @@ export const PodcastsPage: React.FC = () => {
                         alignItems: 'center',
                         justifyContent: 'space-between',
                         borderTop: '1px solid #f1f5f9',
-                        paddingTop: '0.75rem',
-                        fontSize: '0.8rem',
+                        paddingTop: '0.55rem',
+                        fontSize: '0.74rem',
                         color: '#64748b',
                       }}
                     >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
                         <button
                           onClick={(e) => handleToggleLike(e, podcast.id)}
                           style={{
                             display: 'inline-flex',
                             alignItems: 'center',
-                            gap: '0.25rem',
+                            gap: '0.2rem',
                             background: 'none',
                             border: 'none',
                             cursor: 'pointer',
                             color: podcast.isLikedByCurrentUser ? '#dc2626' : '#64748b',
-                            fontSize: '0.8rem',
+                            fontSize: '0.74rem',
                             padding: 0,
                           }}
                         >
-                          <Heart size={15} fill={podcast.isLikedByCurrentUser ? '#dc2626' : 'none'} />
+                          <Heart size={14} fill={podcast.isLikedByCurrentUser ? '#dc2626' : 'none'} />
                           <span>{podcast.likesCount}</span>
                         </button>
 
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
-                          <Headphones size={14} /> {podcast.playsCount}
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.2rem' }}>
+                          <Headphones size={13} /> {podcast.playsCount}
                         </span>
                       </div>
 
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
                         <button
                           onClick={(e) => handleShare(e, podcast)}
                           title="Share episode link"
-                          style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', padding: '0.2rem' }}
+                          style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', padding: '0.15rem' }}
                         >
-                          <Share2 size={15} />
+                          <Share2 size={14} />
                         </button>
 
                         {(isAuthor || isAdmin) && (
                           <button
                             onClick={(e) => handleDeletePodcast(e, podcast.id)}
                             title="Delete episode"
-                            style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer', padding: '0.2rem' }}
+                            style={{ background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer', padding: '0.15rem' }}
                           >
-                            <Trash2 size={15} />
+                            <Trash2 size={14} />
                           </button>
                         )}
                       </div>
