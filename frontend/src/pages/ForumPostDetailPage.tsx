@@ -594,18 +594,15 @@ export const ForumPostDetailPage: React.FC = () => {
                   <button
                     type="submit"
                     disabled={submittingReply || !replyContent.trim()}
+                    className="btn btn-primary"
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: '0.4rem',
-                      backgroundColor: submittingReply || !replyContent.trim() ? '#93c5fd' : '#2563eb',
-                      color: '#ffffff',
-                      border: 'none',
                       borderRadius: '8px',
                       padding: '0.55rem 1.25rem',
                       fontSize: '0.88rem',
                       fontWeight: 700,
-                      cursor: submittingReply || !replyContent.trim() ? 'not-allowed' : 'pointer',
                     }}
                   >
                     <Send size={15} /> {submittingReply ? 'Posting...' : 'Post Reply'}
@@ -619,15 +616,12 @@ export const ForumPostDetailPage: React.FC = () => {
                 </p>
                 <Link
                   to="/login"
+                  className="btn btn-primary"
                   style={{
-                    display: 'inline-block',
-                    backgroundColor: '#2563eb',
-                    color: '#ffffff',
-                    padding: '0.5rem 1.25rem',
                     borderRadius: '8px',
+                    padding: '0.5rem 1.25rem',
                     fontSize: '0.85rem',
                     fontWeight: 700,
-                    textDecoration: 'none',
                   }}
                 >
                   Log In to Reply

@@ -470,25 +470,18 @@ const AdminDashboardContent: React.FC = () => {
           </p>
         </div>
 
-        <button 
-          onClick={loadAllAdminData} 
+        <button
+          onClick={loadAllAdminData}
+          className="btn btn-secondary"
           style={{
-            backgroundColor: '#ffffff',
-            border: '1px solid #cbd5e1',
-            color: '#0f172a',
             padding: '0.65rem 1.25rem',
             borderRadius: '12px',
             fontSize: '0.85rem',
             fontWeight: 700,
-            cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
             gap: '0.5rem',
-            boxShadow: '0 1px 3px rgba(0, 0, 0, 0.05)',
-            transition: 'all 0.15s ease',
           }}
-          onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#f1f5f9')}
-          onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#ffffff')}
         >
           <RefreshCw size={16} className={isLoading ? 'animate-spin' : ''} />
           <span>Refresh All Queues</span>
@@ -812,33 +805,20 @@ const AdminDashboardContent: React.FC = () => {
                             type="button"
                             onClick={() => setViewDocsRequest(req)}
                             title="Click to view and inspect all verification proof documents"
+                            className="btn btn-secondary btn-sm"
                             style={{
                               display: 'inline-flex',
                               alignItems: 'center',
                               gap: '0.4rem',
-                              backgroundColor: '#eff6ff',
-                              color: '#1d4ed8',
-                              border: '1px solid #93c5fd',
                               padding: '0.35rem 0.65rem',
                               borderRadius: '8px',
                               fontSize: '0.78rem',
                               fontWeight: 700,
-                              cursor: 'pointer',
-                              transition: 'all 0.15s ease',
-                              boxShadow: '0 1px 2px rgba(37, 99, 235, 0.08)',
-                            }}
-                            onMouseEnter={(e) => {
-                              e.currentTarget.style.backgroundColor = '#dbeafe';
-                              e.currentTarget.style.borderColor = '#60a5fa';
-                            }}
-                            onMouseLeave={(e) => {
-                              e.currentTarget.style.backgroundColor = '#eff6ff';
-                              e.currentTarget.style.borderColor = '#93c5fd';
                             }}
                           >
                             <Paperclip size={13} />
                             <span>{req.documents.length} {req.documents.length === 1 ? 'file' : 'files'}</span>
-                            <Eye size={13} style={{ marginLeft: '0.15rem', color: '#2563eb' }} />
+                            <Eye size={13} style={{ marginLeft: '0.15rem' }} />
                           </button>
                         ) : (
                           <span style={{ color: '#94a3b8', fontSize: '0.75rem', fontStyle: 'italic' }}>
@@ -1051,34 +1031,28 @@ const AdminDashboardContent: React.FC = () => {
                             type="button"
                             onClick={() => setPreviewReel(reel)}
                             title="Preview and watch reel before moderation"
+                            className="btn btn-primary btn-sm"
                             style={{
-                              backgroundColor: '#eff6ff',
-                              color: '#1d4ed8',
-                              border: '1px solid #bfdbfe',
                               borderRadius: '6px',
                               padding: '0.4rem 0.7rem',
                               fontSize: '0.78rem',
                               fontWeight: 700,
-                              cursor: 'pointer',
                               display: 'flex',
                               alignItems: 'center',
                               gap: '4px',
                             }}
                           >
-                            <Play size={12} fill="#1d4ed8" /> Watch
+                            <Play size={12} fill="#ffffff" /> Watch
                           </button>
                           <button
                             onClick={() => handleSyncReel(reel.id)}
                             title="Refresh status from cloud provider"
+                            className="btn btn-secondary btn-sm"
                             style={{
-                              backgroundColor: '#f1f5f9',
-                              color: '#475569',
-                              border: '1px solid #cbd5e1',
                               borderRadius: '6px',
                               padding: '0.4rem 0.65rem',
                               fontSize: '0.78rem',
                               fontWeight: 600,
-                              cursor: 'pointer',
                               display: 'flex',
                               alignItems: 'center',
                               gap: '4px',
@@ -2115,19 +2089,16 @@ const AdminDashboardContent: React.FC = () => {
                               href={fileUrl}
                               target="_blank"
                               rel="noopener noreferrer"
+                              className="btn btn-primary btn-sm"
                               style={{
                                 display: 'inline-flex',
                                 alignItems: 'center',
                                 gap: '0.4rem',
-                                backgroundColor: '#2563eb',
-                                color: '#ffffff',
-                                border: 'none',
                                 padding: '0.45rem 0.85rem',
                                 borderRadius: '8px',
                                 fontSize: '0.78rem',
                                 fontWeight: 700,
                                 textDecoration: 'none',
-                                boxShadow: '0 1px 3px rgba(37, 99, 235, 0.2)',
                               }}
                             >
                               <ExternalLink size={14} />
@@ -2630,15 +2601,12 @@ const AdminDashboardContent: React.FC = () => {
               <button
                 type="button"
                 onClick={() => handleSyncReel(previewReel.id)}
+                className="btn btn-secondary btn-sm"
                 style={{
-                  backgroundColor: '#ffffff',
-                  border: '1px solid #cbd5e1',
-                  color: '#334155',
                   padding: '0.55rem 1rem',
                   borderRadius: '10px',
                   fontWeight: 600,
                   fontSize: '0.84rem',
-                  cursor: 'pointer',
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '0.4rem',
@@ -2651,15 +2619,12 @@ const AdminDashboardContent: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setPreviewReel(null)}
+                  className="btn btn-secondary btn-sm"
                   style={{
-                    backgroundColor: '#ffffff',
-                    border: '1px solid #cbd5e1',
-                    color: '#475569',
                     padding: '0.55rem 1rem',
                     borderRadius: '10px',
                     fontWeight: 600,
                     fontSize: '0.84rem',
-                    cursor: 'pointer',
                   }}
                 >
                   Close

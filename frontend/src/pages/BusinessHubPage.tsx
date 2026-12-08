@@ -412,17 +412,13 @@ export const BusinessHubPage: React.FC = () => {
               <button
                 key={ind.id}
                 onClick={() => setSelectedIndustry(ind.id)}
+                className={`btn ${selectedIndustry === ind.id ? 'btn-primary' : 'btn-secondary'}`}
                 style={{
                   padding: '0.45rem 1rem',
                   borderRadius: '9999px',
                   fontSize: '0.85rem',
                   fontWeight: 600,
                   whiteSpace: 'nowrap',
-                  cursor: 'pointer',
-                  border: selectedIndustry === ind.id ? '1px solid #2563eb' : '1px solid #cbd5e1',
-                  backgroundColor: selectedIndustry === ind.id ? '#2563eb' : '#ffffff',
-                  color: selectedIndustry === ind.id ? '#ffffff' : '#475569',
-                  transition: 'all 0.15s ease',
                 }}
               >
                 {ind.label}
@@ -612,16 +608,13 @@ export const BusinessHubPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setSelectedCampaignForMilestones(camp)}
+                        className="btn btn-secondary"
                         style={{
                           width: '100%',
-                          background: 'none',
-                          border: '1px solid #cbd5e1',
                           borderRadius: '8px',
                           padding: '0.45rem',
                           fontSize: '0.8rem',
                           fontWeight: 600,
-                          color: '#475569',
-                          cursor: 'pointer',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
@@ -942,14 +935,11 @@ export const BusinessHubPage: React.FC = () => {
                       key={amt}
                       type="button"
                       onClick={() => setFundingAmount(amt)}
+                      className={`btn ${fundingAmount === amt ? 'btn-primary' : 'btn-secondary'}`}
                       style={{
                         padding: '0.6rem',
                         borderRadius: '10px',
-                        border: fundingAmount === amt ? '2px solid #2563eb' : '1px solid #cbd5e1',
-                        backgroundColor: fundingAmount === amt ? '#eff6ff' : '#ffffff',
-                        color: fundingAmount === amt ? '#1d4ed8' : '#334155',
                         fontWeight: 700,
-                        cursor: 'pointer',
                       }}
                     >
                       ${amt}
@@ -1135,8 +1125,6 @@ export const BusinessHubPage: React.FC = () => {
                           onClick={() => handleCompleteMilestone(m.id)}
                           className="btn btn-sm btn-primary"
                           style={{
-                            backgroundColor: '#10b981',
-                            borderColor: '#10b981',
                             borderRadius: '8px',
                             fontSize: '0.75rem',
                             padding: '0.3rem 0.6rem',

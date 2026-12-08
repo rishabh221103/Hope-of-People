@@ -1,8 +1,8 @@
 :root {
-  --primary: #1d4ed8;
-  --primary-hover: #1e40af;
+  --primary: #142D4E;
+  --primary-hover: #1E40AF;
   --primary-light: #eff6ff;
-  --secondary: #0f172a;
+  --secondary: #142D4E;
   --secondary-light: #f1f5f9;
   --accent: #059669;
   --accent-light: #ecfdf5;
@@ -10,8 +10,8 @@
   --danger-light: #fef2f2;
   --warning: #d97706;
   --warning-light: #fffbeb;
-  --background: #f8fafc;
-  --surface: #ffffff;
+  --background: #FFFFFF;
+  --surface: #FFFFFF;
   --text-main: #0f172a;
   --text-muted: #64748b;
   --border: #e2e8f0;
@@ -484,33 +484,39 @@ a:hover {
 }
 
 .btn-primary {
-  background: var(--primary);
-  color: #ffffff;
+  background: #142D4E;
+  border-color: #142D4E;
+  color: #FFFFFF;
 }
 
 .btn-primary:hover {
-  background: var(--primary-hover);
-  color: #ffffff;
+  background: #1E40AF;
+  border-color: #1E40AF;
+  color: #FFFFFF;
 }
 
 .btn-secondary {
-  background: var(--secondary-light);
-  color: var(--secondary);
-  border-color: var(--border);
+  background: #FFFFFF;
+  color: #142D4E;
+  border-color: #142D4E;
 }
 
 .btn-secondary:hover {
-  background: #e2e8f0;
+  background: #eff6ff;
+  border-color: #1E40AF;
+  color: #1E40AF;
 }
 
 .btn-outline {
-  background: transparent;
-  border-color: var(--border);
-  color: var(--text-main);
+  background: #FFFFFF;
+  border-color: #142D4E;
+  color: #142D4E;
 }
 
 .btn-outline:hover {
-  background: var(--secondary-light);
+  background: #eff6ff;
+  border-color: #1E40AF;
+  color: #1E40AF;
 }
 
 .btn-success {

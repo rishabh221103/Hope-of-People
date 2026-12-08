@@ -517,8 +517,6 @@ export const NetworkPage: React.FC = () => {
                             className="btn btn-primary btn-sm"
                             style={{
                               flex: 1,
-                              backgroundColor: '#10b981',
-                              borderColor: '#10b981',
                               borderRadius: '8px',
                               padding: '0.45rem',
                               fontWeight: 600,
@@ -535,8 +533,6 @@ export const NetworkPage: React.FC = () => {
                               borderRadius: '8px',
                               padding: '0.45rem',
                               fontWeight: 600,
-                              backgroundColor: '#f1f5f9',
-                              color: '#475569',
                             }}
                           >
                             Decline

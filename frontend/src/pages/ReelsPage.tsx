@@ -677,15 +677,12 @@ export const ReelsPage: React.FC = () => {
             {selectedCategory && (
               <button
                 onClick={() => setSelectedCategory('')}
+                className="btn btn-secondary"
                 style={{
-                  backgroundColor: '#f1f5f9',
-                  color: '#0f172a',
-                  border: '1px solid #e2e8f0',
                   padding: '0.6rem 1.2rem',
                   borderRadius: '10px',
                   fontSize: '0.85rem',
                   fontWeight: 600,
-                  cursor: 'pointer',
                 }}
               >
                 View All Categories
@@ -693,15 +690,12 @@ export const ReelsPage: React.FC = () => {
             )}
             <button
               onClick={handleUploadClick}
+              className="btn btn-primary"
               style={{
-                background: 'linear-gradient(135deg, #e11d48 0%, #f43f5e 100%)',
-                color: '#ffffff',
-                border: 'none',
                 padding: '0.6rem 1.3rem',
                 borderRadius: '10px',
                 fontSize: '0.85rem',
                 fontWeight: 700,
-                cursor: 'pointer',
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '0.4rem',
@@ -1170,31 +1164,19 @@ export const ReelsPage: React.FC = () => {
           {/* Prominent Upload Reel Button (Moved from Top to Right Side) */}
           <button
             onClick={handleUploadClick}
+            className="btn btn-primary"
             style={{
-              background: 'linear-gradient(135deg, #e11d48 0%, #f43f5e 100%)',
-              color: '#ffffff',
-              border: 'none',
               borderRadius: '14px',
               padding: '0.8rem 1.35rem',
               fontSize: '0.92rem',
               fontWeight: 700,
-              cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               gap: '0.55rem',
-              boxShadow: '0 8px 20px rgba(244, 63, 94, 0.4)',
-              transition: 'all 0.15s ease',
+              boxShadow: '0 8px 20px rgba(20, 45, 78, 0.28)',
               width: '100%',
               maxWidth: '190px',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.transform = 'translateY(-2px)';
-              e.currentTarget.style.boxShadow = '0 10px 24px rgba(244, 63, 94, 0.5)';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.transform = 'translateY(0)';
-              e.currentTarget.style.boxShadow = '0 8px 20px rgba(244, 63, 94, 0.4)';
             }}
           >
             <Plus size={20} strokeWidth={2.5} />

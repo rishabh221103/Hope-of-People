@@ -493,10 +493,10 @@ export const AboutPage: React.FC = () => {
         </p>
 
         <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
-          <Link to="/initiatives" className="btn" style={{ background: '#ffffff', color: '#1d4ed8', fontWeight: 700, padding: '0.75rem 1.5rem' }}>
+          <Link to="/initiatives" className="btn btn-secondary" style={{ fontWeight: 700, padding: '0.75rem 1.5rem' }}>
             Explore Causes Seeking Aid
           </Link>
-          <Link to="/register" className="btn" style={{ background: 'rgba(255, 255, 255, 0.15)', color: '#ffffff', border: '1px solid rgba(255, 255, 255, 0.4)', fontWeight: 600, padding: '0.75rem 1.5rem' }}>
+          <Link to="/register" className="btn btn-primary" style={{ fontWeight: 600, padding: '0.75rem 1.5rem' }}>
             Register as a Donor / Beneficiary
           </Link>
         </div>

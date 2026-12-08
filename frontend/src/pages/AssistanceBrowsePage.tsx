@@ -228,8 +228,8 @@ export const AssistanceBrowsePage: React.FC = () => {
               type="button"
               onClick={handleUseMyLocation}
               disabled={geoLoading}
-              className="btn btn-sm btn-outline"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', borderColor: '#2563eb', color: '#2563eb' }}
+              className="btn btn-sm btn-secondary"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}
             >
               <Crosshair size={14} />
               <span>{geoLoading ? 'Detecting...' : 'Use My GPS Location'}</span>
@@ -259,8 +259,7 @@ export const AssistanceBrowsePage: React.FC = () => {
               <button
                 type="button"
                 onClick={loadRequests}
-                className="btn btn-sm"
-                style={{ background: '#f1f5f9', color: '#475569', border: '1px solid #cbd5e1' }}
+                className="btn btn-sm btn-secondary"
               >
                 Reset to All
               </button>
@@ -289,16 +288,12 @@ export const AssistanceBrowsePage: React.FC = () => {
                   key={r}
                   type="button"
                   onClick={() => handleRadiusChange(r)}
+                  className={`btn btn-sm ${radiusKm === r ? 'btn-primary' : 'btn-secondary'}`}
                   style={{
-                    padding: '0.15rem 0.55rem',
+                    padding: '0.15rem 0.65rem',
                     borderRadius: '9999px',
-                    border: '1px solid',
-                    borderColor: radiusKm === r ? '#2563eb' : '#93c5fd',
-                    backgroundColor: radiusKm === r ? '#2563eb' : '#ffffff',
-                    color: radiusKm === r ? '#ffffff' : '#1e40af',
                     fontSize: '0.74rem',
                     fontWeight: 700,
-                    cursor: 'pointer',
                   }}
                 >
                   {r} km

@@ -170,64 +170,44 @@ export const NotificationsPage: React.FC = () => {
           </span>
           <button
             onClick={() => setFilter('ALL')}
+            className={`btn btn-sm ${filter === 'ALL' ? 'btn-primary' : 'btn-secondary'}`}
             style={{
               padding: '0.35rem 0.85rem',
               borderRadius: '9999px',
-              border: '1px solid',
-              borderColor: filter === 'ALL' ? '#2563eb' : '#e2e8f0',
-              backgroundColor: filter === 'ALL' ? '#eff6ff' : '#ffffff',
-              color: filter === 'ALL' ? '#2563eb' : '#475569',
               fontSize: '0.82rem',
-              fontWeight: 600,
-              cursor: 'pointer',
             }}
           >
             All ({notifications.length})
           </button>
           <button
             onClick={() => setFilter('UNREAD')}
+            className={`btn btn-sm ${filter === 'UNREAD' ? 'btn-primary' : 'btn-secondary'}`}
             style={{
               padding: '0.35rem 0.85rem',
               borderRadius: '9999px',
-              border: '1px solid',
-              borderColor: filter === 'UNREAD' ? '#dc2626' : '#e2e8f0',
-              backgroundColor: filter === 'UNREAD' ? '#fef2f2' : '#ffffff',
-              color: filter === 'UNREAD' ? '#dc2626' : '#475569',
               fontSize: '0.82rem',
-              fontWeight: 600,
-              cursor: 'pointer',
             }}
           >
             Unread ({unreadCount})
           </button>
           <button
             onClick={() => setFilter('SOCIAL')}
+            className={`btn btn-sm ${filter === 'SOCIAL' ? 'btn-primary' : 'btn-secondary'}`}
             style={{
               padding: '0.35rem 0.85rem',
               borderRadius: '9999px',
-              border: '1px solid',
-              borderColor: filter === 'SOCIAL' ? '#8b5cf6' : '#e2e8f0',
-              backgroundColor: filter === 'SOCIAL' ? '#f5f3ff' : '#ffffff',
-              color: filter === 'SOCIAL' ? '#8b5cf6' : '#475569',
               fontSize: '0.82rem',
-              fontWeight: 600,
-              cursor: 'pointer',
             }}
           >
             Network & Chat
           </button>
           <button
             onClick={() => setFilter('FINANCIAL')}
+            className={`btn btn-sm ${filter === 'FINANCIAL' ? 'btn-primary' : 'btn-secondary'}`}
             style={{
               padding: '0.35rem 0.85rem',
               borderRadius: '9999px',
-              border: '1px solid',
-              borderColor: filter === 'FINANCIAL' ? '#10b981' : '#e2e8f0',
-              backgroundColor: filter === 'FINANCIAL' ? '#ecfdf5' : '#ffffff',
-              color: filter === 'FINANCIAL' ? '#059669' : '#475569',
               fontSize: '0.82rem',
-              fontWeight: 600,
-              cursor: 'pointer',
             }}
           >
             Donations & Micro-Grants

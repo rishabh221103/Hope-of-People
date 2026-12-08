@@ -73,19 +73,14 @@ export const MyRequestsPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsStoryModalOpen(true)}
-            className="btn btn-sm"
+            className="btn btn-primary btn-sm"
             style={{
-              background: '#dc2626',
-              color: '#ffffff',
-              border: 'none',
               fontWeight: 700,
               borderRadius: '8px',
               padding: '0.55rem 1.15rem',
               display: 'inline-flex',
               alignItems: 'center',
               gap: '6px',
-              boxShadow: '0 4px 12px rgba(220, 38, 38, 0.35)',
-              cursor: 'pointer',
             }}
           >
             <Clock size={16} /> Post 48-Hour Urgent Story (Max $500)
@@ -111,8 +106,8 @@ export const MyRequestsPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsStoryModalOpen(true)}
-            className="btn btn-outline btn-sm"
-            style={{ borderColor: '#dc2626', color: '#dc2626', fontWeight: 600 }}
+            className="btn btn-secondary btn-sm"
+            style={{ fontWeight: 600 }}
           >
             + Post Urgent Story
           </button>
@@ -139,8 +134,8 @@ export const MyRequestsPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsStoryModalOpen(true)}
-              className="btn btn-sm"
-              style={{ background: '#dc2626', color: '#ffffff', fontWeight: 700, border: 'none' }}
+              className="btn btn-primary btn-sm"
+              style={{ fontWeight: 700 }}
             >
               Post 48-Hour Urgent Story (Max $500)
             </button>

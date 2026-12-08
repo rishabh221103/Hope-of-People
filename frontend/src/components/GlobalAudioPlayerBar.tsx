@@ -184,18 +184,15 @@ export const GlobalAudioPlayerBar: React.FC = () => {
             {/* Play/Pause */}
             <button
               onClick={togglePlay}
+              className="btn btn-primary"
               style={{
                 width: '40px',
                 height: '40px',
+                padding: 0,
                 borderRadius: '50%',
-                backgroundColor: '#2563eb',
-                color: '#ffffff',
-                border: 'none',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                cursor: 'pointer',
-                boxShadow: '0 4px 6px rgba(37, 99, 235, 0.4)',
               }}
             >
               {isPlaying ? <Pause size={18} fill="#ffffff" /> : <Play size={18} fill="#ffffff" style={{ marginLeft: '2px' }} />}
@@ -220,15 +217,12 @@ export const GlobalAudioPlayerBar: React.FC = () => {
                 <button
                   key={s}
                   onClick={() => setSpeed(s)}
+                  className={playbackRate === s ? 'btn btn-primary' : 'btn btn-secondary'}
                   style={{
-                    backgroundColor: playbackRate === s ? '#2563eb' : 'rgba(255, 255, 255, 0.1)',
-                    color: playbackRate === s ? '#ffffff' : '#94a3b8',
-                    border: 'none',
                     borderRadius: '4px',
                     padding: '0.15rem 0.45rem',
                     fontSize: '0.68rem',
                     fontWeight: 700,
-                    cursor: 'pointer',
                   }}
                 >
                   {s}x

@@ -204,19 +204,15 @@ export const CommunityPage: React.FC = () => {
                   setIsCreateModalOpen(true);
                 }
               }}
+              className="btn btn-secondary"
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '0.5rem',
-                backgroundColor: '#ffffff',
-                color: '#007a7e',
-                border: 'none',
                 borderRadius: '10px',
                 padding: '0.75rem 1.5rem',
                 fontSize: '0.95rem',
                 fontWeight: 700,
-                cursor: 'pointer',
-                boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)',
               }}
             >
               <Plus size={18} /> Start a Discussion
@@ -239,19 +235,15 @@ export const CommunityPage: React.FC = () => {
         >
           <button
             onClick={() => setSelectedCategoryId(null)}
+            className={`btn btn-sm ${selectedCategoryId === null ? 'btn-primary' : 'btn-secondary'}`}
             style={{
               display: 'inline-flex',
               alignItems: 'center',
               gap: '0.5rem',
               padding: '0.55rem 1rem',
               borderRadius: '9999px',
-              border: '1px solid',
-              borderColor: selectedCategoryId === null ? '#2563eb' : '#cbd5e1',
-              backgroundColor: selectedCategoryId === null ? '#eff6ff' : '#ffffff',
-              color: selectedCategoryId === null ? '#1d4ed8' : '#475569',
               fontWeight: 600,
               fontSize: '0.86rem',
-              cursor: 'pointer',
               whiteSpace: 'nowrap',
             }}
           >
@@ -261,19 +253,15 @@ export const CommunityPage: React.FC = () => {
             <button
               key={cat.id}
               onClick={() => setSelectedCategoryId(cat.id)}
+              className={`btn btn-sm ${selectedCategoryId === cat.id ? 'btn-primary' : 'btn-secondary'}`}
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '0.5rem',
                 padding: '0.55rem 1rem',
                 borderRadius: '9999px',
-                border: '1px solid',
-                borderColor: selectedCategoryId === cat.id ? '#2563eb' : '#cbd5e1',
-                backgroundColor: selectedCategoryId === cat.id ? '#eff6ff' : '#ffffff',
-                color: selectedCategoryId === cat.id ? '#1d4ed8' : '#475569',
                 fontWeight: 600,
                 fontSize: '0.86rem',
-                cursor: 'pointer',
                 whiteSpace: 'nowrap',
               }}
             >
@@ -324,16 +312,13 @@ export const CommunityPage: React.FC = () => {
             </div>
             <button
               type="submit"
+              className="btn btn-primary"
               style={{
                 marginLeft: '0.5rem',
                 padding: '0.55rem 1rem',
                 borderRadius: '8px',
-                border: 'none',
-                backgroundColor: '#2563eb',
-                color: '#ffffff',
                 fontWeight: 600,
                 fontSize: '0.85rem',
-                cursor: 'pointer',
               }}
             >
               Search
@@ -345,49 +330,22 @@ export const CommunityPage: React.FC = () => {
             <span style={{ fontSize: '0.82rem', color: '#64748b', fontWeight: 600 }}>Sort By:</span>
             <button
               onClick={() => setSortOption('newest')}
-              style={{
-                padding: '0.4rem 0.8rem',
-                borderRadius: '6px',
-                border: '1px solid',
-                borderColor: sortOption === 'newest' ? '#2563eb' : '#e2e8f0',
-                backgroundColor: sortOption === 'newest' ? '#eff6ff' : '#ffffff',
-                color: sortOption === 'newest' ? '#2563eb' : '#475569',
-                fontSize: '0.82rem',
-                fontWeight: 600,
-                cursor: 'pointer',
-              }}
+              className={`btn btn-sm ${sortOption === 'newest' ? 'btn-primary' : 'btn-secondary'}`}
+              style={{ padding: '0.4rem 0.8rem', fontSize: '0.82rem', fontWeight: 600 }}
             >
               Newest
             </button>
             <button
               onClick={() => setSortOption('popular')}
-              style={{
-                padding: '0.4rem 0.8rem',
-                borderRadius: '6px',
-                border: '1px solid',
-                borderColor: sortOption === 'popular' ? '#2563eb' : '#e2e8f0',
-                backgroundColor: sortOption === 'popular' ? '#eff6ff' : '#ffffff',
-                color: sortOption === 'popular' ? '#2563eb' : '#475569',
-                fontSize: '0.82rem',
-                fontWeight: 600,
-                cursor: 'pointer',
-              }}
+              className={`btn btn-sm ${sortOption === 'popular' ? 'btn-primary' : 'btn-secondary'}`}
+              style={{ padding: '0.4rem 0.8rem', fontSize: '0.82rem', fontWeight: 600 }}
             >
               Most Upvoted
             </button>
             <button
               onClick={() => setSortOption('unanswered')}
-              style={{
-                padding: '0.4rem 0.8rem',
-                borderRadius: '6px',
-                border: '1px solid',
-                borderColor: sortOption === 'unanswered' ? '#2563eb' : '#e2e8f0',
-                backgroundColor: sortOption === 'unanswered' ? '#eff6ff' : '#ffffff',
-                color: sortOption === 'unanswered' ? '#2563eb' : '#475569',
-                fontSize: '0.82rem',
-                fontWeight: 600,
-                cursor: 'pointer',
-              }}
+              className={`btn btn-sm ${sortOption === 'unanswered' ? 'btn-primary' : 'btn-secondary'}`}
+              style={{ padding: '0.4rem 0.8rem', fontSize: '0.82rem', fontWeight: 600 }}
             >
               Unanswered
             </button>
@@ -432,15 +390,12 @@ export const CommunityPage: React.FC = () => {
             </p>
             <button
               onClick={() => setIsCreateModalOpen(true)}
+              className="btn btn-primary"
               style={{
-                backgroundColor: '#2563eb',
-                color: '#ffffff',
                 padding: '0.65rem 1.25rem',
                 borderRadius: '8px',
-                border: 'none',
                 fontWeight: 600,
                 fontSize: '0.9rem',
-                cursor: 'pointer',
               }}
             >
               Start First Discussion

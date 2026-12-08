@@ -349,15 +349,12 @@ export const CreateDiscussionModal: React.FC<CreateDiscussionModalProps> = ({
               type="button"
               onClick={onClose}
               disabled={loading}
+              className="btn btn-secondary"
               style={{
                 padding: '0.6rem 1.25rem',
                 borderRadius: '8px',
-                border: '1px solid #cbd5e1',
-                backgroundColor: '#ffffff',
-                color: '#475569',
                 fontWeight: 600,
                 fontSize: '0.88rem',
-                cursor: 'pointer',
               }}
             >
               Cancel
@@ -365,15 +362,12 @@ export const CreateDiscussionModal: React.FC<CreateDiscussionModalProps> = ({
             <button
               type="submit"
               disabled={loading}
+              className="btn btn-primary"
               style={{
                 padding: '0.6rem 1.4rem',
                 borderRadius: '8px',
-                border: 'none',
-                backgroundColor: loading ? '#93c5fd' : '#2563eb',
-                color: '#ffffff',
                 fontWeight: 600,
                 fontSize: '0.88rem',
-                cursor: loading ? 'not-allowed' : 'pointer',
               }}
             >
               {loading ? 'Publishing...' : 'Publish Topic'}

@@ -277,20 +277,15 @@ export const PodcastsPage: React.FC = () => {
               {/* Big Circular Play Button */}
               <button
                 onClick={() => playTrack(featuredEpisode)}
+                className="btn btn-primary"
                 style={{
                   position: 'absolute',
                   inset: 0,
                   margin: 'auto',
                   width: '56px',
                   height: '56px',
+                  padding: 0,
                   borderRadius: '50%',
-                  backgroundColor: '#2563eb',
-                  border: 'none',
-                  color: '#ffffff',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  cursor: 'pointer',
                   boxShadow: '0 4px 10px rgba(0,0,0,0.4)',
                 }}
               >
@@ -330,18 +325,12 @@ export const PodcastsPage: React.FC = () => {
               <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
                 <button
                   onClick={() => playTrack(featuredEpisode)}
+                  className="btn btn-primary"
                   style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '0.45rem',
-                    backgroundColor: '#2563eb',
-                    color: '#ffffff',
-                    border: 'none',
                     borderRadius: '8px',
                     padding: '0.55rem 1.25rem',
                     fontSize: '0.88rem',
                     fontWeight: 700,
-                    cursor: 'pointer',
                   }}
                 >
                   {currentTrack?.id === featuredEpisode.id && isPlaying ? (
@@ -664,20 +653,15 @@ export const PodcastsPage: React.FC = () => {
                     {/* Play/Pause Float Button */}
                     <button
                       onClick={() => playTrack(podcast)}
+                      className="btn btn-primary"
                       style={{
                         position: 'absolute',
                         bottom: '10px',
                         left: '10px',
                         width: '42px',
                         height: '42px',
+                        padding: 0,
                         borderRadius: '50%',
-                        backgroundColor: '#2563eb',
-                        color: '#ffffff',
-                        border: 'none',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        cursor: 'pointer',
                         boxShadow: '0 4px 10px rgba(0,0,0,0.3)',
                       }}
                     >

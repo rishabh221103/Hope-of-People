@@ -514,15 +514,12 @@ export const CreatePodcastModal: React.FC<CreatePodcastModalProps> = ({
               type="button"
               onClick={onClose}
               disabled={loading}
+              className="btn btn-secondary"
               style={{
                 padding: '0.6rem 1.25rem',
                 borderRadius: '8px',
-                border: '1px solid #cbd5e1',
-                backgroundColor: '#ffffff',
-                color: '#475569',
                 fontWeight: 600,
                 fontSize: '0.88rem',
-                cursor: 'pointer',
               }}
             >
               Cancel
@@ -530,15 +527,12 @@ export const CreatePodcastModal: React.FC<CreatePodcastModalProps> = ({
             <button
               type="submit"
               disabled={loading || uploadingFile}
+              className="btn btn-primary"
               style={{
                 padding: '0.6rem 1.4rem',
                 borderRadius: '8px',
-                border: 'none',
-                backgroundColor: loading || uploadingFile ? '#93c5fd' : '#2563eb',
-                color: '#ffffff',
                 fontWeight: 600,
                 fontSize: '0.88rem',
-                cursor: loading || uploadingFile ? 'not-allowed' : 'pointer',
               }}
             >
               {loading ? 'Publishing...' : 'Publish Episode'}

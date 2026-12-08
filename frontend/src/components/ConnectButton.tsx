@@ -208,15 +208,10 @@ export const ConnectButton: React.FC<ConnectButtonProps> = ({
           display: 'inline-flex',
           alignItems: 'center',
           gap: '0.35rem',
-          backgroundColor: '#10b981',
-          borderColor: '#10b981',
-          color: '#ffffff',
-          cursor: 'pointer',
           padding: compact ? '0.25rem 0.6rem' : '0.4rem 0.85rem',
           fontSize: compact ? '0.78rem' : '0.85rem',
           fontWeight: 600,
           borderRadius: '9999px',
-          boxShadow: '0 2px 4px rgba(16, 185, 129, 0.25)',
         }}
       >
         {actionInProgress ? (

@@ -82,16 +82,16 @@ const VARIANT_STYLES: Record<
   primary: {
     iconBg: '#eff6ff',
     iconBorder: '#bfdbfe',
-    iconColor: '#1d4ed8',
-    btnBg: '#1d4ed8',
-    btnHoverBg: '#1e40af',
+    iconColor: '#142D4E',
+    btnBg: '#142D4E',
+    btnHoverBg: '#1E40AF',
   },
   info: {
     iconBg: '#eff6ff',
     iconBorder: '#bfdbfe',
-    iconColor: '#1d4ed8',
-    btnBg: '#1d4ed8',
-    btnHoverBg: '#1e40af',
+    iconColor: '#142D4E',
+    btnBg: '#142D4E',
+    btnHoverBg: '#1E40AF',
   },
   success: {
     iconBg: '#ecfdf5',
@@ -391,15 +391,12 @@ export const DialogProvider: React.FC<{ children: React.ReactNode }> = ({ childr
                 <button
                   type="button"
                   onClick={handleDismiss}
+                  className="btn btn-secondary"
                   style={{
-                    backgroundColor: '#ffffff',
-                    color: '#475569',
-                    border: '1px solid #cbd5e1',
                     borderRadius: '10px',
                     padding: '0.55rem 1.1rem',
                     fontSize: '0.86rem',
                     fontWeight: 600,
-                    cursor: 'pointer',
                   }}
                 >
                   {current.options.cancelText || 'Cancel'}
@@ -410,16 +407,15 @@ export const DialogProvider: React.FC<{ children: React.ReactNode }> = ({ childr
                 type="button"
                 onClick={handleConfirmAction}
                 autoFocus={current.kind !== 'prompt'}
+                className="btn btn-primary"
                 style={{
-                  backgroundColor: styleCfg.btnBg,
-                  color: '#ffffff',
-                  border: 'none',
+                  backgroundColor: current.options.variant === 'danger' ? styleCfg.btnBg : '#142D4E',
+                  borderColor: current.options.variant === 'danger' ? styleCfg.btnBg : '#142D4E',
+                  color: '#FFFFFF',
                   borderRadius: '10px',
                   padding: '0.55rem 1.25rem',
                   fontSize: '0.86rem',
                   fontWeight: 700,
-                  cursor: 'pointer',
-                  boxShadow: '0 2px 6px rgba(15, 23, 42, 0.12)',
                 }}
               >
                 {current.options.confirmText || (current.kind === 'alert' ? 'OK' : 'Confirm')}

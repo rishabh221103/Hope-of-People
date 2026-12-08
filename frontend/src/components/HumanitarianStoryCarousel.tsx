@@ -242,19 +242,14 @@ export const HumanitarianStoryCarousel: React.FC<Props> = ({ onDonateClick, comp
           <button
             type="button"
             onClick={() => setIsStoryModalOpen(true)}
-            className="btn btn-sm"
+            className="btn btn-primary btn-sm"
             style={{
-              background: '#dc2626',
-              color: '#ffffff',
-              border: 'none',
               fontWeight: 700,
               borderRadius: '8px',
               padding: '0.5rem 1rem',
               display: 'inline-flex',
               alignItems: 'center',
               gap: '6px',
-              boxShadow: '0 4px 10px rgba(220, 38, 38, 0.3)',
-              cursor: 'pointer',
             }}
           >
             <PlusCircle size={15} />
@@ -349,14 +344,11 @@ export const HumanitarianStoryCarousel: React.FC<Props> = ({ onDonateClick, comp
                 onClick={() => setIsStoryModalOpen(true)}
                 className="btn btn-primary"
                 style={{
-                  background: '#dc2626',
-                  borderColor: '#dc2626',
                   fontWeight: 700,
                   padding: '0.65rem 1.35rem',
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '8px',
-                  boxShadow: '0 4px 14px rgba(220, 38, 38, 0.4)',
                 }}
               >
                 <PlusCircle size={18} />
@@ -711,11 +703,8 @@ export const HumanitarianStoryCarousel: React.FC<Props> = ({ onDonateClick, comp
                       onClick={() => handleDonate(current)}
                       className="btn btn-primary"
                       style={{
-                        background: current.tagColor,
-                        borderColor: current.tagColor,
                         fontWeight: 700,
                         padding: '0.65rem 1.35rem',
-                        boxShadow: `0 4px 14px ${current.tagColor}60`,
                         display: 'inline-flex',
                         alignItems: 'center',
                         gap: '8px',
@@ -731,14 +720,11 @@ export const HumanitarianStoryCarousel: React.FC<Props> = ({ onDonateClick, comp
                         onClick={() => setIsStoryModalOpen(true)}
                         className="btn btn-primary"
                         style={{
-                          background: '#dc2626',
-                          borderColor: '#dc2626',
                           fontWeight: 700,
                           padding: '0.65rem 1.35rem',
                           display: 'inline-flex',
                           alignItems: 'center',
                           gap: '8px',
-                          boxShadow: '0 4px 14px rgba(220, 38, 38, 0.4)',
                         }}
                       >
                         <Clock size={18} />
@@ -746,11 +732,8 @@ export const HumanitarianStoryCarousel: React.FC<Props> = ({ onDonateClick, comp
                       </button>
                       <Link
                         to="/request-aid"
-                        className="btn btn-outline"
+                        className="btn btn-secondary"
                         style={{
-                          borderColor: 'rgba(255, 255, 255, 0.4)',
-                          color: '#ffffff',
-                          background: 'rgba(255, 255, 255, 0.08)',
                           padding: '0.65rem 1.15rem',
                           display: 'inline-flex',
                           alignItems: 'center',
@@ -764,12 +747,8 @@ export const HumanitarianStoryCarousel: React.FC<Props> = ({ onDonateClick, comp
 
                   <Link
                     to="/initiatives"
-                    className="btn btn-outline"
+                    className="btn btn-secondary"
                     style={{
-                      borderColor: 'rgba(255, 255, 255, 0.4)',
-                      color: '#ffffff',
-                      background: 'rgba(255, 255, 255, 0.08)',
-                      backdropFilter: 'blur(4px)',
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: '6px',

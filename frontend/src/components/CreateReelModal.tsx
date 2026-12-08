@@ -694,15 +694,12 @@ export const CreateReelModal: React.FC<CreateReelModalProps> = ({
           <button
             type="button"
             onClick={handleClose}
+            className="btn btn-secondary"
             style={{
-              backgroundColor: 'transparent',
-              border: '1px solid #334155',
-              color: '#94a3b8',
               borderRadius: '10px',
               padding: '0.6rem 1.2rem',
               fontSize: '0.85rem',
               fontWeight: 600,
-              cursor: 'pointer',
             }}
           >
             Cancel
@@ -710,20 +707,15 @@ export const CreateReelModal: React.FC<CreateReelModalProps> = ({
           <button
             onClick={handleSubmit}
             disabled={loading}
+            className="btn btn-primary"
             style={{
-              background: 'linear-gradient(135deg, #e11d48 0%, #f43f5e 100%)',
-              color: '#ffffff',
-              border: 'none',
               borderRadius: '10px',
               padding: '0.6rem 1.4rem',
               fontSize: '0.85rem',
               fontWeight: 700,
-              cursor: loading ? 'not-allowed' : 'pointer',
-              opacity: loading ? 0.6 : 1,
               display: 'flex',
               alignItems: 'center',
               gap: '0.5rem',
-              boxShadow: '0 4px 14px rgba(244, 63, 94, 0.4)',
             }}
           >
             {loading ? (

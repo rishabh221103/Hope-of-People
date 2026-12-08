@@ -237,19 +237,12 @@ export const SearchPage: React.FC = () => {
               )}
               <button
                 type="submit"
+                className="btn btn-primary"
                 style={{
-                  backgroundColor: '#2563eb',
-                  color: '#ffffff',
-                  border: 'none',
                   borderRadius: '9999px',
                   padding: '0.65rem 1.4rem',
                   fontSize: '0.9rem',
                   fontWeight: 600,
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.4rem',
-                  transition: 'background-color 0.15s ease',
                   flexShrink: 0,
                 }}
               >
@@ -288,20 +281,13 @@ export const SearchPage: React.FC = () => {
                 <button
                   key={tab.type}
                   onClick={() => handleTabChange(tab.type)}
+                  className={`btn btn-sm ${isSelected ? 'btn-primary' : 'btn-secondary'}`}
                   style={{
-                    backgroundColor: isSelected ? '#2563eb' : '#ffffff',
-                    color: isSelected ? '#ffffff' : '#475569',
-                    border: isSelected ? '1px solid #2563eb' : '1px solid #e2e8f0',
                     padding: '0.45rem 0.9rem',
                     borderRadius: '9999px',
                     fontSize: '0.85rem',
                     fontWeight: isSelected ? 700 : 500,
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.45rem',
                     whiteSpace: 'nowrap',
-                    transition: 'all 0.15s ease',
                   }}
                 >
                   <span>{tab.label}</span>
@@ -436,15 +422,12 @@ export const SearchPage: React.FC = () => {
                   {activeType !== 'ALL' && (
                     <button
                       onClick={() => handleTabChange('ALL')}
+                      className="btn btn-primary"
                       style={{
-                        backgroundColor: '#2563eb',
-                        color: '#ffffff',
-                        border: 'none',
                         padding: '0.55rem 1.2rem',
                         borderRadius: '0.5rem',
                         fontSize: '0.88rem',
                         fontWeight: 600,
-                        cursor: 'pointer',
                       }}
                     >
                       Search All Categories
@@ -452,15 +435,12 @@ export const SearchPage: React.FC = () => {
                   )}
                   <button
                     onClick={clearSearch}
+                    className="btn btn-secondary"
                     style={{
-                      backgroundColor: '#f1f5f9',
-                      color: '#475569',
-                      border: '1px solid #e2e8f0',
                       padding: '0.55rem 1.2rem',
                       borderRadius: '0.5rem',
                       fontSize: '0.88rem',
                       fontWeight: 600,
-                      cursor: 'pointer',
                     }}
                   >
                     Clear Filter
