@@ -493,22 +493,12 @@ export const AssistanceRequestPage: React.FC = () => {
           </div>
 
           {/* MEDIA SECTION 1: PHOTO UPLOAD */}
-          <div
-            style={{
-              border: '1px solid var(--border-color)',
-              borderRadius: '12px',
-              padding: '1.5rem',
-              marginBottom: '1.5rem',
-              background: 'var(--bg-main)',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '0.5rem' }}>
-              <ImageIcon size={20} color="var(--primary)" />
-              <label style={{ fontSize: '1.05rem', fontWeight: 700, margin: 0 }}>
-                Upload Campaign Photos (Option for Donors to See Photos)
-              </label>
-            </div>
-            <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '1rem' }}>
+          <div className="form-group">
+            <label className="form-label" style={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <ImageIcon size={18} color="var(--primary)" />
+              Upload Campaign Photos (Option for Donors to See Photos)
+            </label>
+            <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', margin: '0 0 0.6rem' }}>
               Attach photos of the condition, estimates, or patient/family (JPG, PNG, WebP). Donors will be able to review these photos.
             </p>
 
@@ -518,7 +508,6 @@ export const AssistanceRequestPage: React.FC = () => {
               accept="image/*"
               onChange={handlePhotoChange}
               className="form-control"
-              style={{ marginBottom: '1rem' }}
             />
 
             {/* Photo Previews */}
@@ -569,22 +558,12 @@ export const AssistanceRequestPage: React.FC = () => {
           </div>
 
           {/* MEDIA SECTION 2: VIDEO APPEAL UPLOAD */}
-          <div
-            style={{
-              border: '1px solid var(--border-color)',
-              borderRadius: '12px',
-              padding: '1.5rem',
-              marginBottom: '1.5rem',
-              background: 'var(--bg-main)',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '0.5rem' }}>
-              <VideoIcon size={20} color="#dc2626" />
-              <label style={{ fontSize: '1.05rem', fontWeight: 700, margin: 0 }}>
-                Upload Video Appeal (Option for Donors to See Video)
-              </label>
-            </div>
-            <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '1rem' }}>
+          <div className="form-group">
+            <label className="form-label" style={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <VideoIcon size={18} color="#dc2626" />
+              Upload Video Appeal (Option for Donors to See Video)
+            </label>
+            <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', margin: '0 0 0.6rem' }}>
               Upload a short video message explaining your need (MP4, WebM, MOV, max 100MB). Donors will have a dedicated button to watch your video.
             </p>
 
@@ -593,7 +572,6 @@ export const AssistanceRequestPage: React.FC = () => {
               accept="video/*,.mp4,.webm,.mov"
               onChange={handleVideoChange}
               className="form-control"
-              style={{ marginBottom: '1rem' }}
             />
 
             {/* Video Preview */}
@@ -629,9 +607,13 @@ export const AssistanceRequestPage: React.FC = () => {
 
           {/* ADDITIONAL DOCUMENTS (Optional) */}
           <div className="form-group" style={{ marginBottom: '1.75rem' }}>
-            <label className="form-label" style={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <FileText size={16} /> Certified Proof Documents (PDF, Hospital Invoices, Bills)
+            <label className="form-label" style={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <FileText size={18} />
+              Certified Proof Documents (PDF, Hospital Invoices, Bills)
             </label>
+            <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', margin: '0 0 0.6rem' }}>
+              Attach supporting PDF or Word documents (hospital bills, fee receipts, estimates) for admin verification.
+            </p>
             <input
               type="file"
               multiple
