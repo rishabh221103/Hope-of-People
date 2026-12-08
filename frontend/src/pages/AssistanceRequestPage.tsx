@@ -9,7 +9,6 @@ import {
   ArrowRight,
   Image as ImageIcon,
   Video as VideoIcon,
-  DollarSign,
   FileText,
   UploadCloud,
   CheckCircle,
@@ -293,21 +292,11 @@ export const AssistanceRequestPage: React.FC = () => {
           </div>
 
           {/* Target Donation Limit Needed */}
-          <div
-            className="form-group"
-            style={{
-              background: '#f8fafc',
-              border: '2px solid #e2e8f0',
-              borderRadius: '12px',
-              padding: '1.25rem',
-              marginBottom: '1.75rem',
-            }}
-          >
-            <label className="form-label" style={{ fontWeight: 800, color: 'var(--secondary)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <DollarSign size={18} color="var(--accent)" />
+          <div className="form-group">
+            <label className="form-label" style={{ fontWeight: 700 }}>
               Set Donation Limit: How Much Funding Do You Need? ($)
             </label>
-            <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', margin: '0 0 0.75rem' }}>
+            <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', margin: '0 0 0.6rem' }}>
               Set the total financial threshold required for your assistance initiative. Donors will contribute toward this exact limit.
             </p>
             <div style={{ position: 'relative' }}>
@@ -318,7 +307,7 @@ export const AssistanceRequestPage: React.FC = () => {
                   top: '50%',
                   transform: 'translateY(-50%)',
                   fontWeight: 700,
-                  fontSize: '1.2rem',
+                  fontSize: '1.1rem',
                   color: 'var(--secondary)',
                 }}
               >
@@ -335,7 +324,7 @@ export const AssistanceRequestPage: React.FC = () => {
                 className="form-control"
                 style={{
                   paddingLeft: '32px',
-                  fontSize: '1.2rem',
+                  fontSize: '1.1rem',
                   fontWeight: 700,
                   color: 'var(--accent)',
                 }}
